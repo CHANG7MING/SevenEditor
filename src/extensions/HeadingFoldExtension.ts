@@ -1,6 +1,8 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import { getSevenEditorLocale } from './SevenLocale'
+import { t, type SevenEditorLocale } from '../i18n'
 
 export type HeadingFoldBlock = {
   pos: number
@@ -63,10 +65,12 @@ const createFoldButton = ({
   collapsed,
   enabled,
   headingPos,
+  locale,
 }: {
   collapsed: boolean
   enabled: boolean
   headingPos: number
+  locale: SevenEditorLocale
 }) =>
   Decoration.widget(
     headingPos + 1,
@@ -77,9 +81,9 @@ const createFoldButton = ({
       button.contentEditable = 'false'
       button.tabIndex = -1
       button.disabled = !enabled
-      button.setAttribute('aria-label', collapsed ? 'Expand section' : 'Collapse section')
+      button.setAttribute('aria-label', collapsed ? t(locale, 'Expand section') : t(locale, 'Collapse section'))
       button.setAttribute('aria-expanded', collapsed ? 'false' : 'true')
-      button.title = collapsed ? 'Expand' : 'Collapse'
+      button.title = collapsed ? t(locale, 'Expand') : t(locale, 'Collapse')
 
       const chevron = document.createElement('span')
       chevron.className = 'seven-heading-fold-chevron'
@@ -128,6 +132,7 @@ const createFoldButton = ({
 const buildHeadingFoldDecorations = (
   doc: any,
   collapsed: Set<number>,
+  locale: SevenEditorLocale,
 ): DecorationSet => {
   const blocks = readTopLevelBlocks(doc)
   const blocksByPosition = new Map(blocks.map((block) => [block.pos, block]))
@@ -141,6 +146,7 @@ const buildHeadingFoldDecorations = (
         collapsed: isCollapsed,
         enabled: section.contentPositions.length > 0,
         headingPos: section.headingPos,
+        locale,
       }),
     )
 
@@ -184,13 +190,14 @@ export const HeadingFoldExtension = Extension.create({
   name: 'sevenHeadingFold',
 
   addProseMirrorPlugins() {
+    const locale = getSevenEditorLocale(this.editor)
     return [
       new Plugin<HeadingFoldPluginState>({
         key: headingFoldPluginKey,
         state: {
           init: (_, state) => ({
             collapsed: new Set<number>(),
-            decorations: buildHeadingFoldDecorations(state.doc, new Set<number>()),
+            decorations: buildHeadingFoldDecorations(state.doc, new Set<number>(), locale),
           }),
           apply: (transaction, pluginState, _oldState, newState) => {
             const mappedCollapsed = new Set<number>()
@@ -211,7 +218,7 @@ export const HeadingFoldExtension = Extension.create({
             const collapsed = cleanCollapsedPositions(newState.doc, mappedCollapsed)
             return {
               collapsed,
-              decorations: buildHeadingFoldDecorations(newState.doc, collapsed),
+              decorations: buildHeadingFoldDecorations(newState.doc, collapsed, locale),
             }
           },
         },

@@ -5,3 +5,5 @@ coverage/
 .npm-cache/
 *.log
 .DS_Store
+
+dist-demo-server/

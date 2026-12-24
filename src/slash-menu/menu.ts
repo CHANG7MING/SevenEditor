@@ -4,6 +4,8 @@ import { MenuPopup } from '../menu/MenuPopup'
 import { filterSlashItems, matchSlashTrigger } from './detect'
 import { createDefaultSlashItems } from './items'
 import type { SlashMenuItem, SlashMenuOptions } from './types'
+import { getSevenEditorLocale } from '../extensions/SevenLocale'
+import { t } from '../i18n'
 
 interface TriggerState {
   from: number
@@ -25,9 +27,10 @@ export class SlashMenuView {
   constructor(view: EditorView, editor: Editor, options: SlashMenuOptions) {
     this.view = view
     this.editor = editor
-    this.items = options.items ?? createDefaultSlashItems(options)
+    const locale = options.locale ?? getSevenEditorLocale(editor)
+    this.items = options.items ?? createDefaultSlashItems({ ...options, locale })
     this.menu = new MenuPopup(editor, {
-      ariaLabel: 'Insert block',
+      ariaLabel: t(locale, 'Insert block'),
       closeOnInput: false,
       keepOpenOnEditorClick: true,
     })

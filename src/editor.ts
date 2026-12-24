@@ -22,6 +22,8 @@ import { SlashMenu } from './slash-menu'
 import { BlockControls } from './block-controls'
 import { FloatingToolbar } from './floating-toolbar'
 import { ImageUpload } from './extensions/ImageUpload'
+import { SevenLocale } from './extensions/SevenLocale'
+import { resolveSevenLocale, t } from './i18n'
 import type { CreateSevenEditorOptions, SevenEditorExtensionOptions } from './types'
 
 export const DEFAULT_PLACEHOLDER = 'Type "/" to insert blocks…'
@@ -34,7 +36,8 @@ export function createSevenEditorExtensions(
   options: SevenEditorExtensionOptions = {},
 ): Extensions {
   const {
-    placeholder = DEFAULT_PLACEHOLDER,
+    locale,
+    placeholder,
     slashMenu = true,
     headingFold = true,
     blockControls = true,
@@ -45,7 +48,11 @@ export function createSevenEditorExtensions(
     extensions: extraExtensions = [],
   } = options
 
+  const resolvedLocale = resolveSevenLocale(locale)
+  const resolvedPlaceholder = placeholder ?? t(resolvedLocale, DEFAULT_PLACEHOLDER)
+
   const extensions: Extensions = [
+    SevenLocale.configure({ locale: resolvedLocale }),
     StarterKit.configure({
       heading: { levels: [1, 2, 3, 4, 5, 6] },
       codeBlock: false,
@@ -60,7 +67,7 @@ export function createSevenEditorExtensions(
     Placeholder.configure({
       showOnlyCurrent: true,
       includeChildren: false,
-      placeholder: ({ node }) => (node.type.isTextblock ? placeholder : ''),
+      placeholder: ({ node }) => (node.type.isTextblock ? resolvedPlaceholder : ''),
     }),
     CharacterCount,
     TextAlign.configure({ types: ['heading', 'paragraph'] }),
@@ -130,6 +137,7 @@ export function createSevenEditorExtensions(
 export function createSevenEditor(options: CreateSevenEditorOptions): Editor {
   const {
     element,
+    locale,
     placeholder,
     slashMenu,
     headingFold,
@@ -148,6 +156,7 @@ export function createSevenEditor(options: CreateSevenEditorOptions): Editor {
     ...editorOptions,
     element,
     extensions: createSevenEditorExtensions({
+      locale,
       placeholder,
       slashMenu,
       headingFold,

@@ -1,19 +1,41 @@
-import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Connect } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { fileURLToPath, URL } from 'node:url'
+
+const cleanRoutes = ['/docs', '/playground', '/zh', '/zh/docs', '/zh/playground']
+
+const trailingSlash = () => {
+  const middleware: Connect.NextHandleFunction = (req, res, next) => {
+    const originalUrl = req.url || '/'
+    const [pathname, query] = originalUrl.split('?')
+    const base = (process.env.VITE_BASE || '/').replace(/\/+$/, '') || ''
+    const route = pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname
+    if (cleanRoutes.includes(route)) {
+      res.statusCode = 302
+      res.setHeader('Location', `${pathname}/${query ? `?${query}` : ''}`)
+      res.end()
+      return
+    }
+    next()
+  }
+  return {
+    name: 'seven-clean-routes',
+    configureServer(server: { middlewares: Connect.Server }) {
+      server.middlewares.use(middleware)
+    },
+    configurePreviewServer(server: { middlewares: Connect.Server }) {
+      server.middlewares.use(middleware)
+    },
+  }
+}
 
 export default defineConfig({
-  root: 'demo',
-  base: './',
+  root: fileURLToPath(new URL('./demo', import.meta.url)),
+  base: process.env.VITE_BASE || '/',
+  plugins: [react(), tailwindcss(), trailingSlash()],
   build: {
-    outDir: '../dist-demo',
+    outDir: fileURLToPath(new URL('./dist-demo', import.meta.url)),
     emptyOutDir: true,
-    target: 'es2019',
-    rollupOptions: {
-      input: {
-        index: fileURLToPath(new URL('./demo/index.html', import.meta.url)),
-        docs: fileURLToPath(new URL('./demo/docs.html', import.meta.url)),
-        playground: fileURLToPath(new URL('./demo/playground.html', import.meta.url)),
-      },
-    },
   },
 })

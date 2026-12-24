@@ -22,6 +22,8 @@ export interface SlashMenuItem {
 }
 
 export interface SlashMenuOptions {
+  /** UI language for the built-in items. Defaults to en. */
+  locale?: import('../i18n').SevenEditorLocale
   /** Replace the built-in items. */
   items?: SlashMenuItem[]
   /** Include the built-in math commands. Defaults to true. */

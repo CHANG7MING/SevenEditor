@@ -15,6 +15,8 @@ import {
 import { MenuPopup } from '../menu/MenuPopup'
 import { createDefaultSlashItems, slashMenuIcons } from '../slash-menu/items'
 import type { SlashMenuItem, SlashMenuOptions } from '../slash-menu/types'
+import { getSevenEditorLocale } from '../extensions/SevenLocale'
+import { t, type SevenEditorLocale } from '../i18n'
 
 export interface BlockActionContext {
   editor: Editor
@@ -77,6 +79,7 @@ export class BlockControlsView {
   private readonly blockMenu: MenuPopup
   private readonly dropIndicator: HTMLDivElement
   private readonly insertItems: SlashMenuItem[]
+  private readonly locale: SevenEditorLocale
   private readonly actions?: (context: BlockActionContext) => SlashMenuItem[]
   private readonly dragEnabled: boolean
   private hovered: BlockInfo | null = null
@@ -286,10 +289,11 @@ export class BlockControlsView {
     this.view = view
     this.editor = editor
     this.lastDoc = view.state.doc
+    this.locale = getSevenEditorLocale(editor)
     this.insertItems =
       options.insertItems ??
       options.slashMenuOptions?.items ??
-      createDefaultSlashItems(options.slashMenuOptions ?? {})
+      createDefaultSlashItems({ ...(options.slashMenuOptions ?? {}), locale: this.locale })
     this.actions = options.actions
     this.dragEnabled = options.drag !== false
 
@@ -302,8 +306,8 @@ export class BlockControlsView {
     const plusButton = document.createElement('button')
     plusButton.type = 'button'
     plusButton.className = 'seven-block-controls__button'
-    plusButton.title = 'Add block below'
-    plusButton.setAttribute('aria-label', 'Add block below')
+    plusButton.title = t(this.locale, 'Add block below')
+    plusButton.setAttribute('aria-label', plusButton.title)
     plusButton.innerHTML = iconHtml(Plus, 14)
     plusButton.addEventListener('mousedown', (event) => event.preventDefault())
     plusButton.addEventListener('click', this.handlePlusClick)
@@ -312,8 +316,8 @@ export class BlockControlsView {
     const gripButton = document.createElement('button')
     gripButton.type = 'button'
     gripButton.className = 'seven-block-controls__button seven-block-controls__grip'
-    gripButton.title = 'Drag to move · Click for block actions'
-    gripButton.setAttribute('aria-label', 'Block actions and drag handle')
+    gripButton.title = t(this.locale, 'Drag to move · Click for block actions')
+    gripButton.setAttribute('aria-label', t(this.locale, 'Block actions and drag handle'))
     gripButton.draggable = this.dragEnabled
     gripButton.innerHTML = iconHtml(GripVertical, 14)
     gripButton.addEventListener('click', this.handleGripClick)
@@ -337,12 +341,12 @@ export class BlockControlsView {
       this.scheduleHide()
     }
     this.insertMenu = new MenuPopup(editor, {
-      ariaLabel: 'Insert block',
+      ariaLabel: t(this.locale, 'Insert block'),
       closeOnInput: true,
       onClose: menuClose,
     })
     this.blockMenu = new MenuPopup(editor, {
-      ariaLabel: 'Block actions',
+      ariaLabel: t(this.locale, 'Block actions'),
       closeOnInput: true,
       onClose: menuClose,
     })
@@ -489,7 +493,11 @@ export class BlockControlsView {
       command: () => this.deleteBlock(block),
     })
 
-    return items
+    return items.map((item) => ({
+      ...item,
+      title: t(this.locale, item.title),
+      description: t(this.locale, item.description),
+    }))
   }
 
   private duplicateBlock(block: BlockInfo) {

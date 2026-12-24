@@ -13,6 +13,8 @@ import {
   type IconNode,
 } from 'lucide'
 import { editSelectedLink } from '../utils/editorActions'
+import { getSevenEditorLocale } from '../extensions/SevenLocale'
+import { t, type SevenEditorLocale } from '../i18n'
 
 export interface FloatingToolbarItem {
   id?: string
@@ -25,8 +27,10 @@ export interface FloatingToolbarItem {
 const icon = (node: IconNode) =>
   createElement(node, { width: 16, height: 16 }).outerHTML
 
-export function createDefaultFloatingToolbarItems(): FloatingToolbarItem[] {
-  return [
+export function createDefaultFloatingToolbarItems(
+  locale?: SevenEditorLocale,
+): FloatingToolbarItem[] {
+  const items: FloatingToolbarItem[] = [
   {
     id: 'bold',
     title: 'Bold',
@@ -85,6 +89,7 @@ export function createDefaultFloatingToolbarItems(): FloatingToolbarItem[] {
     command: (editor) => editor.chain().focus().unsetAllMarks().run(),
   },
 ]
+  return items.map((item) => ({ ...item, title: t(locale, item.title) }))
 }
 
 /**
@@ -108,13 +113,14 @@ export class FloatingToolbarView {
   constructor(view: EditorView, editor: Editor, items?: FloatingToolbarItem[]) {
     this.view = view
     this.editor = editor
-    this.items = items ?? createDefaultFloatingToolbarItems()
+    const locale = getSevenEditorLocale(editor)
+    this.items = items ?? createDefaultFloatingToolbarItems(locale)
 
     const element = document.createElement('div')
     element.className = 'seven-floating-toolbar'
     element.hidden = true
     element.setAttribute('role', 'toolbar')
-    element.setAttribute('aria-label', 'Text formatting')
+    element.setAttribute('aria-label', t(locale, 'Text formatting'))
     this.element = element
 
     this.items.forEach((definition, index) => {
@@ -128,8 +134,8 @@ export class FloatingToolbarView {
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'seven-floating-toolbar__button'
-      button.title = definition.title
-      button.setAttribute('aria-label', definition.title)
+      button.title = t(locale, definition.title)
+      button.setAttribute('aria-label', button.title)
       button.innerHTML = definition.icon
       button.addEventListener('mousedown', (event) => {
         event.preventDefault()

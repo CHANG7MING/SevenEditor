@@ -1,14 +1,19 @@
 import type { Editor } from '@tiptap/core'
 import { openInputDialog } from '../menu/InputDialog'
 import { uploadImageFile } from './imageUpload'
+import { getSevenEditorLocale } from '../extensions/SevenLocale'
+import { t } from '../i18n'
 
 export async function editSelectedLink(editor: Editor): Promise<void> {
+  const locale = getSevenEditorLocale(editor)
   const previous = editor.getAttributes('link').href as string | undefined
   const href = await openInputDialog({
-    title: previous ? 'Edit link' : 'Insert link',
-    label: 'URL (leave empty to remove the link)',
+    title: previous ? t(locale, 'Edit link') : t(locale, 'Insert link'),
+    label: t(locale, 'URL (leave empty to remove the link)'),
     initialValue: previous ?? '',
     placeholder: 'https://example.com',
+    confirmLabel: t(locale, 'Apply'),
+    cancelLabel: t(locale, 'Cancel'),
   })
   if (href === null) return
   const chain = editor.chain().focus().extendMarkRange('link')
@@ -20,13 +25,16 @@ export async function insertImageFromDialog(
   editor: Editor,
   picker?: () => Promise<string | null> | string | null,
 ): Promise<void> {
+  const locale = getSevenEditorLocale(editor)
   const url = await (picker
     ? picker()
     : openInputDialog({
-        title: 'Insert image',
-        label: 'Image URL',
+        title: t(locale, 'Insert image'),
+        label: t(locale, 'Image URL'),
         placeholder: 'https://example.com/image.png',
-        validate: (value) => (value ? null : 'Enter an image URL'),
+        confirmLabel: t(locale, 'Apply'),
+        cancelLabel: t(locale, 'Cancel'),
+        validate: (value) => (value ? null : t(locale, 'Enter an image URL')),
       }))
   const src = url?.trim()
   if (!src) return

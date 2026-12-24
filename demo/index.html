@@ -1,242 +1,28 @@
 <!doctype html>
-<html lang="en" class="landing-doc">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SevenEditor — A Notion-style editor core for the web</title>
     <meta
       name="description"
-      content="SevenEditor is an open-source, framework-agnostic Notion-style rich text editor core built on Tiptap."
+      content="SevenEditor is an open-source, framework-agnostic Notion-style rich text editor core built on Tiptap, with slash commands, Markdown, code, math and Mermaid."
     />
-    <meta name="theme-color" content="#F6F1EC" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#f6f1ec" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      try {
+        var stored = localStorage.getItem('seven-editor-theme')
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.dataset.sevenTheme = stored
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.dataset.sevenTheme = 'dark'
+        }
+      } catch (error) {}
+    </script>
   </head>
-  <body class="landing-body">
-    <div id="stage">
-      <header class="landing-nav intro-fade" style="--fade-delay: 1600ms">
-        <a class="landing-brand" href="./">
-          <span class="landing-brand__mark" aria-hidden="true">7</span>
-          SevenEditor
-        </a>
-        <nav class="landing-nav__links" aria-label="Primary">
-          <a href="./docs.html">Docs</a>
-          <a href="./playground.html">Playground</a>
-          <a href="https://github.com/CHANG7MING/SevenEditor" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="https://www.npmjs.com/package/seven-editor" target="_blank" rel="noreferrer">npm</a>
-        </nav>
-      </header>
-
-      <div id="track">
-        <section class="section hero" id="s0" aria-label="SevenEditor overview">
-          <div class="hero-copy intro-fade" style="--fade-delay: 2200ms">
-            <div class="eyebrow">Open-source · MIT</div>
-            <h1>A Notion-style editor core for the web.</h1>
-            <p>
-              Slash commands, floating toolbars, drag-and-drop blocks, Markdown, code, math and
-              Mermaid — built on Tiptap and ready for React, Vue and native apps.
-            </p>
-            <div class="actions">
-              <a class="outline-button" href="./playground.html">
-                Open Playground
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </a>
-              <a class="text-link" href="./docs.html">Read the docs</a>
-            </div>
-          </div>
-
-          <div class="hero-cards" aria-hidden="true">
-            <div class="hang-card hang-card--cream" data-drop="0">
-              <div class="hang-card__inner">
-                <div class="card-kicker">Slash menu</div>
-                <div class="menu-row"><span class="menu-icon">H</span>Heading</div>
-                <div class="menu-row"><span class="menu-icon">T</span>Table</div>
-                <div class="menu-row"><span class="menu-icon">∑</span>Math</div>
-                <div class="menu-row"><span class="menu-icon">M</span>Mermaid</div>
-              </div>
-            </div>
-            <div class="hang-card hang-card--cocoa" data-drop="1">
-              <div class="hang-card__inner">
-                <div class="card-kicker">KaTeX</div>
-                <div class="math-glyph">E = mc²</div>
-                <div class="card-caption">Inline and block math</div>
-              </div>
-            </div>
-            <div class="hang-card hang-card--coral" data-drop="2">
-              <div class="hang-card__inner">
-                <div class="card-kicker">Mermaid</div>
-                <div class="flow">
-                  <span class="flow-node">Write</span>
-                  <span class="flow-line"></span>
-                  <span class="flow-node">Preview</span>
-                  <span class="flow-line"></span>
-                  <span class="flow-node">Publish</span>
-                </div>
-              </div>
-            </div>
-            <div class="hang-card hang-card--apricot" data-drop="3">
-              <div class="hang-card__inner">
-                <div class="card-kicker">Code</div>
-                <div class="code-lines"><span class="tok-keyword">const</span> editor =
-  <span class="tok-fn">createSevenEditor</span>({
-    element,
-  })</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="giant giant--hero" data-giant="seven"><span class="giant__ghost">seven</span></div>
-          <div class="hero-meta intro-fade" style="--fade-delay: 2200ms">
-            <sup>v</sup>0.1.0 · npm install seven-editor
-          </div>
-        </section>
-
-        <section class="section features" id="s1" aria-label="Features">
-          <div class="features-copy" data-enter>
-            <div class="eyebrow">Everything in one core</div>
-            <h2>An editor that feels effortless.</h2>
-            <p>
-              SevenEditor distills the writing experience to the essentials: a calm surface,
-              fast commands and blocks that behave the way you expect.
-            </p>
-            <p>
-              Block editing, slash commands, code, math and diagrams live in one typed core
-              that stays out of the way while you write.
-            </p>
-            <div class="actions">
-              <a class="outline-button" href="./docs.html#features">
-                Explore features
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </a>
-            </div>
-          </div>
-
-          <div class="features-visual" data-enter>
-            <div class="blur-blob blur-blob--apricot"></div>
-            <div class="blur-blob blur-blob--cocoa"></div>
-            <div class="feature-shot">
-              <img src="./playground-preview.png" alt="SevenEditor playground" />
-            </div>
-          </div>
-
-          <div class="giant giant--features" data-giant="features"><span class="giant__ghost">features</span></div>
-        </section>
-
-        <section class="section specs" id="s2" aria-label="Specifications">
-          <div class="specs-copy" data-enter>
-            <div class="eyebrow">Built to extend</div>
-            <h2>One core, every surface.</h2>
-            <p>
-              The editor engine is framework-agnostic and fully typed. Reuse the same extension
-              set in a web app today, an H5 page, a WebView or a future native adapter.
-            </p>
-            <div class="actions">
-              <a class="outline-button" href="./playground.html">
-                Try the playground
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </a>
-            </div>
-          </div>
-
-          <div class="specs-visual" data-enter>
-            <div class="explode-card explode-doc">
-              <div class="fake-toolbar"><i></i><i></i><i></i></div>
-              <div class="fake-title">SevenEditor</div>
-              <div class="fake-line wide"></div>
-              <div class="fake-line mid"></div>
-              <div class="fake-line wide"></div>
-              <div class="fake-line short"></div>
-            </div>
-            <div class="explode-card explode-menu">
-              <div class="card-kicker">Blocks</div>
-              <div class="menu-row"><span class="menu-icon">/</span>Heading</div>
-              <div class="menu-row"><span class="menu-icon">▦</span>Table</div>
-              <div class="menu-row"><span class="menu-icon">∑</span>Math</div>
-            </div>
-            <div class="explode-card explode-math">
-              <div class="card-kicker">KaTeX</div>
-              <div class="expr">E = mc²</div>
-            </div>
-            <div class="explode-card explode-code">
-              <div class="card-kicker">TypeScript</div>
-              <div class="code-lines"><span class="tok-keyword">export</span> <span class="tok-keyword">const</span> core = {
-  <span class="tok-string">math</span>: <span class="tok-keyword">true</span>,
-  <span class="tok-string">mermaid</span>: <span class="tok-keyword">true</span>,
-}</div>
-            </div>
-          </div>
-
-          <div class="specs-list">
-            <div class="spec"><strong>Tiptap core</strong>ProseMirror document model</div>
-            <div class="spec"><strong>Output</strong>ESM + CJS + types</div>
-            <div class="spec"><strong>Adapters</strong>React · Vue 2 / Vue 3</div>
-            <div class="spec"><strong>Extras</strong>KaTeX + Mermaid</div>
-            <div class="spec"><strong>License</strong>MIT, open source</div>
-            <div class="spec"><strong>Bundle</strong>Tree-shakeable, lazy Mermaid</div>
-          </div>
-        </section>
-
-        <section class="section open" id="s3" aria-label="Get started">
-          <div class="open-copy" data-enter>
-            <div class="eyebrow">Open source · MIT</div>
-            <h2>Start building with SevenEditor.</h2>
-            <p>
-              Install the package, mount the editor and bring your own UI. The core, toolbar and
-              playground are all MIT licensed.
-            </p>
-            <div class="actions">
-              <a class="outline-button" href="./playground.html">
-                Open Playground
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </a>
-              <a class="text-link" href="./docs.html#quick-start">Quick start</a>
-            </div>
-            <code class="open-install">npm install seven-editor</code>
-          </div>
-
-          <div class="line-art line-art--doc" aria-hidden="true">
-            <svg viewBox="0 0 306 300" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <g vector-effect="non-scaling-stroke">
-                <path d="M150 0v34M156 0v34" />
-                <rect x="54" y="34" width="198" height="246" rx="16" />
-                <path d="M82 88h142M82 116h104M82 144h144M82 172h88M82 236h66" />
-                <rect x="80" y="132" width="90" height="24" rx="12" />
-                <path d="M234 86v30M234 86l-11 11M234 86l11 11" />
-              </g>
-            </svg>
-          </div>
-
-          <div class="line-art line-art--toolbar" aria-hidden="true">
-            <svg viewBox="0 0 306 300" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <g vector-effect="non-scaling-stroke">
-                <path d="M150 0v64M156 0v64" />
-                <rect x="24" y="64" width="258" height="84" rx="42" />
-                <circle cx="82" cy="106" r="14" />
-                <path d="M116 94h108M116 118h72" />
-                <circle cx="238" cy="106" r="9" />
-              </g>
-            </svg>
-          </div>
-
-          <div class="giant giant--open" data-giant="open"><span class="giant__ghost">open</span></div>
-        </section>
-      </div>
-
-      <div class="section-dots" role="group" aria-label="Sections">
-        <button class="section-dot is-active" type="button" aria-label="Go to section 1" aria-current="true"></button>
-        <button class="section-dot" type="button" aria-label="Go to section 2"></button>
-        <button class="section-dot" type="button" aria-label="Go to section 3"></button>
-        <button class="section-dot" type="button" aria-label="Go to section 4"></button>
-      </div>
-    </div>
-
-    <script type="module" src="./landing.ts"></script>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

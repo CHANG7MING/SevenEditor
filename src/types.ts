@@ -3,8 +3,11 @@ import type { SlashMenuOptions } from './slash-menu/types'
 import type { FloatingToolbarOptions } from './floating-toolbar'
 import type { BlockControlsOptions } from './block-controls'
 import type { ImageUploader } from './utils/imageUpload'
+import type { SevenEditorLocale } from './i18n'
 
 export interface SevenEditorExtensionOptions {
+  /** UI language of the built-in menus, toolbar and dialogs. Defaults to en. */
+  locale?: SevenEditorLocale
   /** Placeholder shown in empty text blocks. */
   placeholder?: string
   /** Slash menu options, or false to disable the built-in menu. */

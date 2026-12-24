@@ -206,6 +206,16 @@ html[data-seven-theme="dark"] .site-nav {
   display: block;
 }
 
+.lang-switch {
+  width: auto;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-decoration: none;
+}
+
 /* Shared buttons and badges */
 .button-row {
   display: flex;
@@ -1094,5 +1104,20 @@ html[data-seven-theme="dark"] .site-nav {
 
   .site-footer__inner {
     padding: 20px 14px;
+  }
+}
+
+.inspector-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .inspector-panel {
+    flex: 0 0 70vh;
+    height: 70vh;
+    min-height: 420px;
   }
 }

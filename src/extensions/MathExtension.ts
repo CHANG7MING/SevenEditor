@@ -1,5 +1,7 @@
 import { Node, mergeAttributes, nodeInputRule, InputRule, nodePasteRule } from '@tiptap/core'
 import katex from 'katex'
+import { getSevenEditorLocale } from './SevenLocale'
+import { t } from '../i18n'
 import {
   extractLatexFromMathElement,
   looksLikeValidLatex,
@@ -160,6 +162,7 @@ const createMathInline = ({
 
   addNodeView() {
     return ({ node, getPos, editor }) => {
+      const locale = getSevenEditorLocale(editor)
       const dom = document.createElement('span')
       dom.style.cursor = enableEditModal ? 'pointer' : 'default'
       // Ensure inline-block for correct highlighting
@@ -237,7 +240,7 @@ const createMathInline = ({
         header.style.marginBottom = '8px'
         
         const title = document.createElement('h3')
-        title.textContent = 'Edit inline math'
+        title.textContent = t(locale, 'Edit inline math')
         title.className = 'text-lg font-semibold'
         title.style.fontSize = '18px'
         title.style.fontWeight = '600'
@@ -283,7 +286,7 @@ const createMathInline = ({
 
         // Preview Area
         const previewLabel = document.createElement('div')
-        previewLabel.textContent = 'Preview: '
+        previewLabel.textContent = t(locale, 'Preview: ')
         previewLabel.className = 'text-sm text-gray-500 mb-1'
         previewLabel.style.fontSize = '12px'
         previewLabel.style.color = '#6b7280'
@@ -309,7 +312,7 @@ const createMathInline = ({
                     strict: false
                 })
             } catch (e) {
-                preview.textContent = 'Invalid LaTeX'
+                preview.textContent = t(locale, 'Invalid LaTeX')
                 preview.style.color = 'red'
             }
         }
@@ -326,7 +329,7 @@ const createMathInline = ({
         buttonGroup.style.marginTop = '16px'
 
         const cancelBtn = document.createElement('button')
-        cancelBtn.textContent = 'Cancel'
+        cancelBtn.textContent = t(locale, 'Cancel')
         cancelBtn.className = 'px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded hover:bg-gray-200'
         cancelBtn.style.padding = '8px 16px'
         cancelBtn.style.fontSize = '14px'
@@ -338,7 +341,7 @@ const createMathInline = ({
         cancelBtn.onclick = () => overlay.remove()
 
         const saveBtn = document.createElement('button')
-        saveBtn.textContent = 'Save'
+        saveBtn.textContent = t(locale, 'Save')
         saveBtn.className = 'px-4 py-2 text-sm text-white bg-blue-600 rounded hover:bg-blue-700'
         saveBtn.style.padding = '8px 16px'
         saveBtn.style.fontSize = '14px'
@@ -543,6 +546,7 @@ const createMathBlock = ({
 
   addNodeView() {
     return ({ node, getPos, editor }) => {
+      const locale = getSevenEditorLocale(editor)
       const dom = document.createElement('div')
       dom.style.textAlign = 'center'
       dom.style.cursor = enableEditModal ? 'pointer' : 'default'
@@ -624,7 +628,7 @@ const createMathBlock = ({
         header.style.marginBottom = '8px'
         
         const title = document.createElement('h3')
-        title.textContent = 'Edit math'
+        title.textContent = t(locale, 'Edit math')
         title.className = 'text-lg font-semibold'
         title.style.fontSize = '18px'
         title.style.fontWeight = '600'
@@ -670,7 +674,7 @@ const createMathBlock = ({
 
         // Preview Area
         const previewLabel = document.createElement('div')
-        previewLabel.textContent = 'Preview: '
+        previewLabel.textContent = t(locale, 'Preview: ')
         previewLabel.className = 'text-sm text-gray-500 mb-1'
         previewLabel.style.fontSize = '12px'
         previewLabel.style.color = '#6b7280'
@@ -696,7 +700,7 @@ const createMathBlock = ({
                     strict: false
                 })
             } catch (e) {
-                preview.textContent = 'Invalid LaTeX'
+                preview.textContent = t(locale, 'Invalid LaTeX')
                 preview.style.color = 'red'
             }
         }
@@ -713,7 +717,7 @@ const createMathBlock = ({
         buttonGroup.style.marginTop = '16px'
 
         const cancelBtn = document.createElement('button')
-        cancelBtn.textContent = 'Cancel'
+        cancelBtn.textContent = t(locale, 'Cancel')
         cancelBtn.className = 'px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded hover:bg-gray-200'
         cancelBtn.style.padding = '8px 16px'
         cancelBtn.style.fontSize = '14px'
@@ -725,7 +729,7 @@ const createMathBlock = ({
         cancelBtn.onclick = () => overlay.remove()
 
         const saveBtn = document.createElement('button')
-        saveBtn.textContent = 'Save'
+        saveBtn.textContent = t(locale, 'Save')
         saveBtn.className = 'px-4 py-2 text-sm text-white bg-blue-600 rounded hover:bg-blue-700'
         saveBtn.style.padding = '8px 16px'
         saveBtn.style.fontSize = '14px'

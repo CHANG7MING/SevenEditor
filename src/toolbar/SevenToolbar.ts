@@ -56,6 +56,8 @@ import {
   insertImageFile,
   insertImageFromDialog,
 } from '../utils/editorActions'
+import { getSevenEditorLocale } from '../extensions/SevenLocale'
+import { resolveSevenLocale, t, type SevenEditorLocale } from '../i18n'
 
 type ToolbarContent = string | ((editor: Editor) => string)
 
@@ -102,6 +104,8 @@ export type SevenToolbarItem =
   | SevenToolbarDivider
 
 export interface SevenToolbarOptions {
+  /** UI language of the default toolbar. Defaults to the editor locale. */
+  locale?: SevenEditorLocale
   /** Replace the default toolbar entries. */
   items?: SevenToolbarItem[]
   fonts?: SevenFontOption[]
@@ -127,6 +131,33 @@ const resolveContent = (
   editor: Editor,
 ) => (typeof value === 'function' ? value(editor) : value ?? '')
 
+const localizeToolbarItem = (
+  item: SevenToolbarItem,
+  locale: SevenEditorLocale,
+): SevenToolbarItem => {
+  if (item.type === 'divider') return item
+  const label =
+    typeof item.label === 'string' ? t(locale, item.label) : item.label
+  if (item.type === 'menu') {
+    return {
+      ...item,
+      title: t(locale, item.title),
+      label,
+      items:
+        typeof item.items === 'function'
+          ? item.items
+          : item.items.map((option) => ({
+              ...option,
+              title: t(locale, option.title),
+              description: option.description
+                ? t(locale, option.description)
+                : option.description,
+            })),
+    }
+  }
+  return { ...item, title: t(locale, item.title), label }
+}
+
 const normalizeFamily = (value: string) =>
   value.replace(/\s+/g, ' ').replace(/["']/g, '').trim().toLowerCase()
 
@@ -140,6 +171,7 @@ const safeColor = (value: string | undefined) =>
 export function createDefaultSevenToolbarItems(
   options: SevenToolbarOptions = {},
 ): SevenToolbarItem[] {
+  const locale = resolveSevenLocale(options.locale)
   const fonts = options.fonts ?? SEVEN_EDITOR_FONTS
   const fontSizes = options.fontSizes ?? SEVEN_EDITOR_FONT_SIZES
   const textColors = options.textColors ?? SEVEN_EDITOR_TEXT_COLORS
@@ -255,7 +287,7 @@ export function createDefaultSevenToolbarItems(
         : !editor.isActive('highlight'),
   }))
 
-  return [
+  const items: SevenToolbarItem[] = [
     {
       title: 'Undo',
       icon: icons.undo,
@@ -608,6 +640,8 @@ export function createDefaultSevenToolbarItems(
         editor.chain().focus().unsetAllMarks().clearNodes().run(),
     },
   ]
+
+  return items.map((item) => localizeToolbarItem(item, locale))
 }
 
 export function createSevenToolbar(
@@ -615,11 +649,12 @@ export function createSevenToolbar(
   container: HTMLElement,
   options: SevenToolbarOptions = {},
 ): SevenToolbarHandle {
-  const items = options.items ?? createDefaultSevenToolbarItems(options)
+  const locale = options.locale ?? getSevenEditorLocale(editor)
+  const items = options.items ?? createDefaultSevenToolbarItems({ ...options, locale })
   const root = document.createElement('div')
   root.className = 'seven-toolbar'
   root.setAttribute('role', 'toolbar')
-  root.setAttribute('aria-label', 'Formatting')
+  root.setAttribute('aria-label', t(locale, 'Formatting'))
 
   root.addEventListener('mousedown', (event) => {
     const target = event.target as HTMLElement | null
@@ -627,7 +662,7 @@ export function createSevenToolbar(
     event.preventDefault()
   })
 
-  const menu = new MenuPopup(editor, { ariaLabel: 'Toolbar options' })
+  const menu = new MenuPopup(editor, { ariaLabel: t(locale, 'Toolbar options') })
   const updaters: Array<() => void> = []
   const chevron = iconHtml(ChevronDown, 12)
 
@@ -644,15 +679,15 @@ export function createSevenToolbar(
     const button = document.createElement('button')
     button.type = 'button'
     button.className = `seven-toolbar__button${isMenu ? ' seven-toolbar__button--menu' : ''}`
-    button.title = item.title
-    button.setAttribute('aria-label', item.title)
+    button.title = t(locale, item.title)
+    button.setAttribute('aria-label', button.title)
     if (isMenu) {
       button.setAttribute('aria-haspopup', 'listbox')
     }
 
     const render = () => {
       const icon = resolveContent(item.icon, editor)
-      const label = resolveContent(item.label, editor)
+      const label = t(locale, resolveContent(item.label, editor))
       button.replaceChildren()
       if (icon) {
         const iconElement = document.createElement('span')
@@ -686,8 +721,8 @@ export function createSevenToolbar(
           typeof item.items === 'function' ? item.items(editor) : item.items
         const popupItems: SlashMenuItem[] = menuItems.map((option) => ({
           id: option.id,
-          title: option.title,
-          description: option.description ?? '',
+          title: t(locale, option.title),
+          description: t(locale, option.description ?? ''),
           icon: resolveContent(option.icon, editor),
           command: () => option.command(editor),
         }))

@@ -1,6 +1,7 @@
 import type { Editor } from '@tiptap/core'
 import type { SlashMenuItem, SlashMenuOptions, SlashMenuRange } from './types'
 import { openInputDialog } from '../menu/InputDialog'
+import { resolveSevenLocale, t } from '../i18n'
 
 const icon = (body: string) =>
   `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
@@ -38,19 +39,23 @@ export const slashMenuIcons = {
 }
 
 export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMenuItem[] {
+  const locale = resolveSevenLocale(options.locale)
+  const tr = (text: string) => t(locale, text)
   const requestImageUrl =
     options.requestImageUrl ??
     (() => {
       if (typeof window === 'undefined') return null
       return openInputDialog({
-        title: 'Insert image',
-        label: 'Image URL',
+        title: tr('Insert image'),
+        label: tr('Image URL'),
         placeholder: 'https://example.com/image.png',
-        validate: (value) => (value ? null : 'Enter an image URL'),
+        confirmLabel: tr('Apply'),
+        cancelLabel: tr('Cancel'),
+        validate: (value) => (value ? null : tr('Enter an image URL')),
       })
     })
 
-  return [
+  const items: SlashMenuItem[] = [
     {
       id: 'paragraph',
       title: 'Text',
@@ -178,10 +183,12 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
             command: ({ editor, range }: { editor: Editor; range: SlashMenuRange }) => {
               editor.chain().focus().deleteRange(range).run()
               void openInputDialog({
-                title: 'Insert inline math',
+                title: tr('Insert inline math'),
                 label: 'LaTeX',
                 placeholder: 'E = mc^2',
-                validate: (value) => (value ? null : 'Enter a LaTeX formula'),
+                confirmLabel: tr('Apply'),
+                cancelLabel: tr('Cancel'),
+                validate: (value) => (value ? null : tr('Enter a LaTeX formula')),
               }).then((text) => {
                 if (!text) return
                 editor.chain().focus().insertContent({ type: 'mathInline', attrs: { text } }).run()
@@ -197,10 +204,12 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
             command: ({ editor, range }: { editor: Editor; range: SlashMenuRange }) => {
               editor.chain().focus().deleteRange(range).run()
               void openInputDialog({
-                title: 'Insert math block',
+                title: tr('Insert math block'),
                 label: 'LaTeX',
                 placeholder: '\\int_0^1 x^2 dx',
-                validate: (value) => (value ? null : 'Enter a LaTeX formula'),
+                confirmLabel: tr('Apply'),
+                cancelLabel: tr('Cancel'),
+                validate: (value) => (value ? null : tr('Enter a LaTeX formula')),
               }).then((text) => {
                 if (!text) return
                 editor.chain().focus().insertContent({ type: 'mathBlock', attrs: { text } }).run()
@@ -244,4 +253,10 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       },
     },
   ]
+
+  return items.map((item) => ({
+    ...item,
+    title: tr(item.title),
+    description: tr(item.description),
+  }))
 }

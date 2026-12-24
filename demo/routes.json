@@ -1,0 +1,47 @@
+{
+  "siteUrl": "https://chang7ming.github.io/SevenEditor",
+  "routes": [
+    {
+      "path": "/",
+      "lang": "en",
+      "page": "landing",
+      "title": "SevenEditor — A Notion-style editor core for the web",
+      "description": "SevenEditor is an open-source, framework-agnostic Notion-style rich text editor core built on Tiptap, with slash commands, Markdown, code, math and Mermaid."
+    },
+    {
+      "path": "/docs/",
+      "lang": "en",
+      "page": "docs",
+      "title": "Documentation — SevenEditor",
+      "description": "SevenEditor documentation: quick start, features, customization, API, framework adapters and H5 / native guidance."
+    },
+    {
+      "path": "/playground/",
+      "lang": "en",
+      "page": "playground",
+      "title": "Playground — SevenEditor",
+      "description": "Try SevenEditor in a live playground and inspect its Markdown, HTML and JSON output."
+    },
+    {
+      "path": "/zh/",
+      "lang": "zh",
+      "page": "landing",
+      "title": "SevenEditor — 面向 Web 的 Notion 风格编辑器内核",
+      "description": "SevenEditor 是一个开源的、框架无关的 Notion 风格富文本编辑器内核，基于 Tiptap，支持斜杠命令、Markdown、代码、公式和 Mermaid。"
+    },
+    {
+      "path": "/zh/docs/",
+      "lang": "zh",
+      "page": "docs",
+      "title": "文档 — SevenEditor",
+      "description": "SevenEditor 文档：快速开始、功能、自定义、API、框架适配器以及 H5 / 原生适配指南。"
+    },
+    {
+      "path": "/zh/playground/",
+      "lang": "zh",
+      "page": "playground",
+      "title": "Playground — SevenEditor",
+      "description": "在 Playground 中试用 SevenEditor，查看 Markdown、HTML 和 JSON 输出。"
+    }
+  ]
+}

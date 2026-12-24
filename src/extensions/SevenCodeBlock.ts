@@ -3,6 +3,8 @@ import type { ViewMutationRecord } from '@tiptap/pm/view'
 import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight'
 import { Check, Code as CodeIcon, Copy, Eye, createElement } from 'lucide'
 import { CODE_LANGUAGES, lowlight } from './lowlight'
+import { getSevenEditorLocale } from './SevenLocale'
+import { t } from '../i18n'
 
 const languageLabels: Record<string, string> = {
   plaintext: 'Plain text',
@@ -94,6 +96,7 @@ const createCodeBlockNodeView = ({
   editor,
   getPos,
 }: NodeViewRendererProps) => {
+  const locale = getSevenEditorLocale(editor)
   let currentNode = node
   let showPreview = node.attrs.language === 'mermaid'
   let renderTimer: number | null = null
@@ -108,12 +111,12 @@ const createCodeBlockNodeView = ({
 
   const select = document.createElement('select')
   select.className = 'seven-code-block__language'
-  select.setAttribute('aria-label', 'Code language')
+  select.setAttribute('aria-label', t(locale, 'Code language'))
   const languages = ['mermaid', ...CODE_LANGUAGES.filter((language) => language !== 'mermaid')]
   for (const language of languages) {
     const option = document.createElement('option')
     option.value = language
-    option.textContent = languageLabel(language)
+    option.textContent = t(locale, languageLabel(language))
     select.appendChild(option)
   }
 
@@ -134,8 +137,8 @@ const createCodeBlockNodeView = ({
   const copyButton = document.createElement('button')
   copyButton.type = 'button'
   copyButton.className = 'seven-code-block__action'
-  copyButton.title = 'Copy code'
-  copyButton.setAttribute('aria-label', 'Copy code')
+  copyButton.title = t(locale, 'Copy code')
+  copyButton.setAttribute('aria-label', copyButton.title)
   copyButton.appendChild(createIcon(Copy))
   let copyResetTimer: number | null = null
   copyButton.addEventListener('click', (event) => {
@@ -187,7 +190,7 @@ const createCodeBlockNodeView = ({
     if (token !== renderToken) return
     const source = currentNode.textContent
     if (!source.trim()) {
-      preview.innerHTML = '<div class="seven-code-block__hint">Enter Mermaid code to preview</div>'
+      preview.innerHTML = `<div class="seven-code-block__hint">${t(locale, 'Enter Mermaid code to preview')}</div>`
       return
     }
     try {
@@ -198,7 +201,7 @@ const createCodeBlockNodeView = ({
       preview.innerHTML = result.svg
     } catch (error) {
       if (token !== renderToken) return
-      const message = error instanceof Error ? error.message : 'Invalid Mermaid diagram'
+      const message = error instanceof Error ? error.message : t(locale, 'Invalid Mermaid diagram')
       preview.innerHTML = `<div class="seven-code-block__error">${escapeHtml(message)}</div>`
     }
   }
@@ -208,7 +211,7 @@ const createCodeBlockNodeView = ({
     if (!Array.from(select.options).some((option) => option.value === language)) {
       const option = document.createElement('option')
       option.value = language
-      option.textContent = languageLabel(language)
+      option.textContent = t(locale, languageLabel(language))
       select.appendChild(option)
     }
     select.value = language
@@ -218,7 +221,7 @@ const createCodeBlockNodeView = ({
     const isMermaid = language === 'mermaid'
     if (!isMermaid) showPreview = false
     toggleButton.hidden = !isMermaid
-    toggleButton.title = showPreview ? 'Edit code' : 'Preview diagram'
+    toggleButton.title = showPreview ? t(locale, 'Edit code') : t(locale, 'Preview diagram')
     toggleButton.setAttribute('aria-label', toggleButton.title)
     toggleButton.replaceChildren(createIcon(showPreview ? CodeIcon : Eye))
     preview.hidden = !(isMermaid && showPreview)
@@ -231,7 +234,7 @@ const createCodeBlockNodeView = ({
       renderTimer = null
     }
     if (isMermaid && showPreview) {
-      preview.innerHTML = '<div class="seven-code-block__hint">Rendering…</div>'
+      preview.innerHTML = `<div class="seven-code-block__hint">${t(locale, 'Rendering…')}</div>`
       renderTimer = window.setTimeout(() => {
         renderTimer = null
         void renderPreview(token)
