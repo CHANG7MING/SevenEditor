@@ -14,6 +14,7 @@ import {
   Heading4,
   Heading5,
   Heading6,
+  Columns3,
   Highlighter,
   Image as ImageIcon,
   Italic,
@@ -21,17 +22,22 @@ import {
   List,
   ListOrdered,
   ListTodo,
+  Merge,
   Minus,
   Pilcrow,
   Quote,
   Redo2,
   RemoveFormatting,
+  Rows3,
   Sigma,
+  SplitSquareHorizontal,
   Strikethrough,
   Table,
+  Trash2,
   Type,
   Underline,
   Undo2,
+  Upload,
   createElement,
   type IconNode,
 } from 'lucide'
@@ -45,7 +51,11 @@ import {
 } from '../fonts'
 import { MenuPopup } from '../menu/MenuPopup'
 import type { SlashMenuItem } from '../slash-menu/types'
-import { editSelectedLink, insertImageFromDialog } from '../utils/editorActions'
+import {
+  editSelectedLink,
+  insertImageFile,
+  insertImageFromDialog,
+} from '../utils/editorActions'
 
 type ToolbarContent = string | ((editor: Editor) => string)
 
@@ -104,6 +114,8 @@ export interface SevenToolbarOptions {
 
 export interface SevenToolbarHandle {
   element: HTMLDivElement
+  /** Re-read the editor state, e.g. after editor.setEditable(). */
+  update: () => void
   destroy: () => void
 }
 
@@ -143,12 +155,18 @@ export function createDefaultSevenToolbarItems(
     code: iconHtml(Code),
     link: iconHtml(Link),
     image: iconHtml(ImageIcon),
+    upload: iconHtml(Upload),
     bulletList: iconHtml(List),
     orderedList: iconHtml(ListOrdered),
     taskList: iconHtml(ListTodo),
     quote: iconHtml(Quote),
     codeBlock: iconHtml(Braces),
     table: iconHtml(Table),
+    rows: iconHtml(Rows3),
+    cols: iconHtml(Columns3),
+    merge: iconHtml(Merge),
+    split: iconHtml(SplitSquareHorizontal),
+    trash: iconHtml(Trash2),
     math: iconHtml(Sigma),
     divider: iconHtml(Minus),
     clear: iconHtml(RemoveFormatting),
@@ -431,10 +449,27 @@ export function createDefaultSevenToolbarItems(
       isActive: (editor) => editor.isActive('link'),
     },
     {
+      type: 'menu',
+      id: 'image',
       title: 'Image',
       icon: icons.image,
-      command: (editor) =>
-        void insertImageFromDialog(editor, options.imageUrlPicker),
+      items: [
+        {
+          id: 'image-upload',
+          title: 'Upload image',
+          description: 'Pick an image from your device',
+          icon: icons.upload,
+          command: (editor) => void insertImageFile(editor),
+        },
+        {
+          id: 'image-url',
+          title: 'Image from URL',
+          description: 'Insert an image by URL',
+          icon: icons.link,
+          command: (editor) =>
+            void insertImageFromDialog(editor, options.imageUrlPicker),
+        },
+      ],
     },
     {
       title: 'Bullet list',
@@ -467,14 +502,85 @@ export function createDefaultSevenToolbarItems(
       isActive: (editor) => editor.isActive('codeBlock'),
     },
     {
+      type: 'menu',
+      id: 'table',
       title: 'Table',
       icon: icons.table,
-      command: (editor) =>
-        editor
-          .chain()
-          .focus()
-          .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-          .run(),
+      isActive: (editor) => editor.isActive('table'),
+      items: [
+        {
+          id: 'table-insert',
+          title: 'Insert table',
+          description: '3 x 3 with a header row',
+          icon: icons.table,
+          command: (editor) =>
+            editor
+              .chain()
+              .focus()
+              .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+              .run(),
+        },
+        {
+          id: 'table-add-row-before',
+          title: 'Add row above',
+          icon: icons.rows,
+          command: (editor) => editor.chain().focus().addRowBefore().run(),
+        },
+        {
+          id: 'table-add-row-after',
+          title: 'Add row below',
+          icon: icons.rows,
+          command: (editor) => editor.chain().focus().addRowAfter().run(),
+        },
+        {
+          id: 'table-delete-row',
+          title: 'Delete row',
+          icon: icons.trash,
+          command: (editor) => editor.chain().focus().deleteRow().run(),
+        },
+        {
+          id: 'table-add-col-before',
+          title: 'Add column left',
+          icon: icons.cols,
+          command: (editor) => editor.chain().focus().addColumnBefore().run(),
+        },
+        {
+          id: 'table-add-col-after',
+          title: 'Add column right',
+          icon: icons.cols,
+          command: (editor) => editor.chain().focus().addColumnAfter().run(),
+        },
+        {
+          id: 'table-delete-col',
+          title: 'Delete column',
+          icon: icons.trash,
+          command: (editor) => editor.chain().focus().deleteColumn().run(),
+        },
+        {
+          id: 'table-toggle-header',
+          title: 'Toggle header row',
+          icon: icons.table,
+          command: (editor) => editor.chain().focus().toggleHeaderRow().run(),
+        },
+        {
+          id: 'table-merge',
+          title: 'Merge cells',
+          icon: icons.merge,
+          command: (editor) => editor.chain().focus().mergeCells().run(),
+        },
+        {
+          id: 'table-split',
+          title: 'Split cell',
+          icon: icons.split,
+          command: (editor) => editor.chain().focus().splitCell().run(),
+        },
+        {
+          id: 'table-delete',
+          title: 'Delete table',
+          icon: icons.trash,
+          command: (editor) => editor.chain().focus().deleteTable().run(),
+        },
+      ],
     },
     {
       title: 'Math formula',
@@ -622,5 +728,5 @@ export function createSevenToolbar(
   }
   editor.on('destroy', destroy)
 
-  return { element: root, destroy }
+  return { element: root, update, destroy }
 }

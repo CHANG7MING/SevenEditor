@@ -85,6 +85,7 @@ export class BlockControlsView {
   private hideTimer: number | null = null
   private holdControls = false
   private suppressClick = false
+  private touchPinned = false
   private lastDoc: ProseMirrorNode
 
   private readonly handleEditorMouseMove = (event: MouseEvent) => {
@@ -102,6 +103,29 @@ export class BlockControlsView {
 
   private readonly handleEditorMouseLeave = () => {
     this.scheduleHide()
+  }
+
+  private readonly handleEditorTouchEnd = (event: TouchEvent) => {
+    if (!this.editor.isEditable) return
+    const touch = event.changedTouches[0]
+    if (!touch) return
+    const block = this.findBlockAtCoords(touch.clientX, touch.clientY)
+    if (!block) {
+      this.hideControls()
+      return
+    }
+    this.touchPinned = true
+    this.hovered = block
+    this.clearHideTimer()
+    this.positionControls(block.element)
+    this.root.hidden = false
+  }
+
+  private readonly handleDocumentTouchStart = (event: TouchEvent) => {
+    if (!this.touchPinned) return
+    const target = event.target as Node | null
+    if (target && (this.root.contains(target) || this.view.dom.contains(target))) return
+    this.hideControls()
   }
 
   private readonly handleEditorDragLeave = (event: DragEvent) => {
@@ -309,6 +333,7 @@ export class BlockControlsView {
 
     const menuClose = () => {
       this.holdControls = false
+      this.touchPinned = false
       this.scheduleHide()
     }
     this.insertMenu = new MenuPopup(editor, {
@@ -326,6 +351,8 @@ export class BlockControlsView {
     root.addEventListener('mouseleave', this.handleControlsLeave)
     view.dom.addEventListener('mousemove', this.handleEditorMouseMove)
     view.dom.addEventListener('mouseleave', this.handleEditorMouseLeave)
+    view.dom.addEventListener('touchend', this.handleEditorTouchEnd, { passive: true })
+    document.addEventListener('touchstart', this.handleDocumentTouchStart, { capture: true, passive: true })
     document.addEventListener('dragover', this.handleDragOver, true)
     document.addEventListener('drop', this.handleDrop, true)
     document.addEventListener('dragleave', this.handleEditorDragLeave, true)
@@ -336,7 +363,7 @@ export class BlockControlsView {
   update() {
     if (this.view.state.doc === this.lastDoc) return
     this.lastDoc = this.view.state.doc
-    if (this.holdControls || this.dragging) return
+    if (this.holdControls || this.dragging || this.touchPinned) return
     this.hideControls()
   }
 
@@ -348,6 +375,8 @@ export class BlockControlsView {
     this.dropIndicator.remove()
     this.view.dom.removeEventListener('mousemove', this.handleEditorMouseMove)
     this.view.dom.removeEventListener('mouseleave', this.handleEditorMouseLeave)
+    this.view.dom.removeEventListener('touchend', this.handleEditorTouchEnd)
+    document.removeEventListener('touchstart', this.handleDocumentTouchStart, true)
     document.removeEventListener('dragover', this.handleDragOver, true)
     document.removeEventListener('drop', this.handleDrop, true)
     document.removeEventListener('dragleave', this.handleEditorDragLeave, true)
@@ -559,11 +588,11 @@ export class BlockControlsView {
   }
 
   private scheduleHide() {
-    if (this.holdControls || this.dragging) return
+    if (this.holdControls || this.dragging || this.touchPinned) return
     this.clearHideTimer()
     this.hideTimer = window.setTimeout(() => {
       this.hideTimer = null
-      if (this.holdControls || this.dragging) return
+      if (this.holdControls || this.dragging || this.touchPinned) return
       this.hideControls()
     }, 120)
   }
@@ -577,5 +606,6 @@ export class BlockControlsView {
   private hideControls() {
     this.root.hidden = true
     this.hovered = null
+    this.touchPinned = false
   }
 }

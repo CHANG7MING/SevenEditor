@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SevenEditor — Notion-style editor core for the web</title>
+    <meta
+      name="description"
+      content="SevenEditor is a framework-agnostic, Notion-style rich text editor core built on Tiptap."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body class="docs-page">
+    <header class="site-nav">
+      <div class="site-nav__inner">
+        <a class="brand" href="./">
+          <span class="brand__mark" aria-hidden="true">7</span>
+          SevenEditor
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a class="nav-link is-active" href="./docs.html">Docs</a>
+          <a class="nav-link" href="./playground.html">Playground</a>
+          <a class="nav-link" href="https://github.com/CHANG7MING/SevenEditor" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="nav-link" href="https://www.npmjs.com/package/seven-editor" target="_blank" rel="noreferrer">npm</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar">
+        <nav class="docs-nav" aria-label="Documentation">
+          <div class="docs-nav__group">
+            <div class="docs-nav__title">Getting started</div>
+            <a class="docs-nav__link is-active" href="#overview">Overview</a>
+            <a class="docs-nav__link" href="#quick-start">Quick start</a>
+            <a class="docs-nav__link" href="#features">Features</a>
+            <a class="docs-nav__link" href="#playground">Playground</a>
+          </div>
+          <div class="docs-nav__group">
+            <div class="docs-nav__title">Guides</div>
+            <a class="docs-nav__link" href="#concepts">Core concepts</a>
+            <a class="docs-nav__link" href="#customize">Customize</a>
+            <a class="docs-nav__link" href="#content">Code, math &amp; Mermaid</a>
+            <a class="docs-nav__link" href="#fonts">Fonts</a>
+          </div>
+          <div class="docs-nav__group">
+            <div class="docs-nav__title">Reference</div>
+            <a class="docs-nav__link" href="#api">API</a>
+            <a class="docs-nav__link" href="#adapters">Framework adapters</a>
+            <a class="docs-nav__link" href="#platforms">H5 &amp; native</a>
+            <a class="docs-nav__link" href="#publishing">Publishing</a>
+          </div>
+          <div class="docs-nav__group">
+            <div class="docs-nav__title">Community</div>
+            <a class="docs-nav__link" href="https://github.com/CHANG7MING/SevenEditor" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a class="docs-nav__link" href="https://www.npmjs.com/package/seven-editor" target="_blank" rel="noreferrer">npm ↗</a>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="docs-main">
+        <section id="overview" class="hero">
+          <div class="badge-row">
+            <span class="badge badge--accent">v0.1.0</span>
+            <span class="badge">MIT License</span>
+            <span class="badge">TypeScript</span>
+            <span class="badge">Framework agnostic</span>
+          </div>
+          <h1 class="doc-title">A Notion-style editor core for the web.</h1>
+          <p class="doc-lead">
+            SevenEditor is a framework-agnostic rich text editor built on Tiptap. It ships with
+            slash commands, floating toolbars, drag-and-drop blocks, Markdown, rich tables,
+            syntax-highlighted code, Mermaid diagrams and KaTeX math — with a clean extension API
+            for React and Vue adapters.
+          </p>
+          <div class="button-row">
+            <a class="button button--primary" href="./playground.html">Open Playground</a>
+            <a class="button button--secondary" href="#quick-start">Quick start</a>
+          </div>
+        </section>
+
+        <section id="quick-start">
+          <h2>Quick start</h2>
+          <p>Install the package and mount the editor and its toolbar into any page.</p>
+          <div class="code-block">
+            <div class="code-block__top">
+              <span>bash</span>
+              <button class="code-copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code class="language-bash">npm install seven-editor</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-block__top">
+              <span>typescript</span>
+              <button class="code-copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code class="language-ts">import { createSevenEditor, createSevenToolbar } from 'seven-editor'
+import 'seven-editor/style.css'
+import 'seven-editor/katex.css' // when math is enabled (default)
+
+const editor = createSevenEditor({
+  element: document.querySelector('#editor')!,
+  content: '&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;Type / to insert blocks.&lt;/p&gt;',
+  placeholder: 'Type &quot;/&quot; to insert blocks…',
+})
+
+createSevenToolbar(editor, document.querySelector('#toolbar')!)</code></pre>
+          </div>
+          <div class="callout">
+            <strong>Styles:</strong> the default stylesheet expects about 26px of horizontal
+            space in the editor gutter for heading fold buttons and block controls.
+          </div>
+        </section>
+
+        <section id="features">
+          <h2>Features</h2>
+          <p>Everything needed for a productive, Notion-like writing surface.</p>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="menu"></span>
+              <h3>Slash commands</h3>
+              <p>Type <code>/</code> to insert headings, lists, tables, code, math, Mermaid and more.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="block"></span>
+              <h3>Block editing</h3>
+              <p>Hover controls add blocks, drag to reorder with a drop indicator and open a block action menu.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="bold"></span>
+              <h3>Floating toolbar</h3>
+              <p>Select text for quick formatting, highlighting, links and clearing marks.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="file"></span>
+              <h3>Markdown</h3>
+              <p>Parse and serialize Markdown with <code>tiptap-markdown</code>, including tables and task lists.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="code"></span>
+              <h3>Code &amp; Mermaid</h3>
+              <p>Syntax-highlighted code blocks with a language picker, copy feedback and live Mermaid previews.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="type"></span>
+              <h3>Math</h3>
+              <p>Inline and block KaTeX formulas, editable from a clean in-page dialog.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="image"></span>
+              <h3>Images</h3>
+              <p>Upload from your device, paste or drop files, insert by URL and resize with corner handles.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="table"></span>
+              <h3>Rich content</h3>
+              <p>Resizable tables, task lists, resizable images, text alignment, highlights, links and collapsible headings.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-card__icon" data-feature-icon="sliders"></span>
+              <h3>Customizable</h3>
+              <p>Replace menus, toolbar items, floating toolbar buttons, block actions, drag behavior and font presets.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="playground">
+          <h2>Playground</h2>
+          <p>
+            Edit a full-featured document, inspect its Markdown, HTML or JSON source and copy it
+            out. The <a href="./playground.html">playground</a> runs the published package API.
+          </p>
+          <a class="screenshot" href="./playground.html">
+            <img src="./playground-preview.png" alt="SevenEditor playground" />
+          </a>
+        </section>
+
+        <section id="concepts">
+          <h2>Core concepts</h2>
+          <p>
+            <code>createSevenEditor</code> creates a framework-agnostic Tiptap editor. The
+            default extension set is exported separately so React, Vue 2 and Vue 3 adapters can
+            reuse it.
+          </p>
+          <div class="code-block">
+            <div class="code-block__top">
+              <span>typescript</span>
+              <button class="code-copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code class="language-ts">import { createSevenEditorExtensions } from 'seven-editor'
+import { useEditor } from '@tiptap/react'
+
+const editor = useEditor({
+  extensions: createSevenEditorExtensions({
+    placeholder: 'Start writing…',
+  }),
+  content: '&lt;p&gt;Hello&lt;/p&gt;',
+})</code></pre>
+          </div>
+          <div class="callout">
+            The engine has no React or Vue dependency. The slash menu, floating toolbar, block
+            controls and code block node view are plain DOM and work with any framework.
+          </div>
+        </section>
+
+        <section id="customize">
+          <h2>Customize</h2>
+          <p>
+            Every command surface is built from plain item objects. Keep the defaults and
+            change only what your product needs.
+          </p>
+          <div class="code-block">
+            <div class="code-block__top">
+              <span>typescript</span>
+              <button class="code-copy" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code class="language-ts">import {
+  createSevenEditor,
+  createDefaultFloatingToolbarItems,
+  createDefaultSlashItems,
+} from 'seven-editor'
+
+const editor = createSevenEditor({
+  element,
+  slashMenu: {
+    items: createDefaultSlashItems({ includeMath: true }),
+    requestImageUrl: () =&gt; pickOrUploadImage(),
+  },
+  floatingToolbar: {
+    items: [
+      ...createDefaultFloatingToolbarItems(),
+      {
+        title: 'Heading 2',
+        icon: 'H2',
+        command: (editor) =&gt; editor.chain().focus().setHeading({ level: 2 }).run(),
+      },
+    ],
+  },
+  blockControls: {
+    drag: true,
+    actions: ({ defaultItems }) =&gt; defaultItems.filter((item) =&gt; item.id !== 'delete'),
+  },
+})</code></pre>
+          </div>
+          <p>
+            Customize the toolbar with <code>createSevenToolbar(editor, container, { items })</code>,
+            or build your own UI from the exported Tiptap extensions and helper factories.
+          </p>
+        </section>
+
+        <section id="content">
+          <h2>Code, math &amp; Mermaid</h2>
+          <p>
+            Code blocks use lowlight (highlight.js) with common languages, a language selector,
+            a copy button and Mermaid previews. Mermaid loads lazily on first render.
+          </p>
+          <p>
+            Math nodes render with KaTeX. Import <code>seven-editor/katex.css</code> when math
+            is enabled, and double-click a formula to edit it.
+          </p>
+          <div class="callout">
+            <strong>Try it:</strong> type <code>/</code> in the playground and choose
+            <em>Inline Math</em>, <em>Math Block</em> or <em>Mermaid Diagram</em>.
+          </div>
+        </section>
+
+        <section id="fonts">
+          <h2>Fonts</h2>
+          <p>
+            The toolbar includes font family and size controls. <code>SEVEN_EDITOR_FONTS</code>
+            only lists fonts that are free for commercial use, with a license note for each
+            entry. SevenEditor does not bundle font files; load whichever families you offer.
+          </p>
+          <p>
+            The demo loads Inter, Lora and JetBrains Mono through Fontsource (all SIL Open Font
+            License 1.1). Roboto and Open Sans are Apache License 2.0.
+          </p>
+        </section>
+
+        <section id="api">
+          <h2>API</h2>
+          <p><code>createSevenEditor</code> accepts Tiptap editor options plus:</p>
+          <div class="table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>element</td><td>HTMLElement</td><td>Required host element.</td></tr>
+                <tr><td>content</td><td>string | JSONContent</td><td>Initial content; strings support Markdown and HTML.</td></tr>
+                <tr><td>placeholder</td><td>string</td><td>Placeholder for empty text blocks.</td></tr>
+                <tr><td>slashMenu</td><td>SlashMenuOptions | false</td><td>Slash command menu items and image picker.</td></tr>
+                <tr><td>blockControls</td><td>BlockControlsOptions | boolean</td><td>Hover +, drag handle, insert items and block actions.</td></tr>
+                <tr><td>floatingToolbar</td><td>FloatingToolbarOptions | boolean</td><td>Floating selection toolbar items.</td></tr>
+                <tr><td>headingFold</td><td>boolean</td><td>Collapsible headings. Default true.</td></tr>
+                <tr><td>markdown</td><td>boolean</td><td>tiptap-markdown integration. Default true.</td></tr>
+                <tr><td>math</td><td>boolean</td><td>KaTeX math nodes. Default true.</td></tr>
+              <tr><td>imageUpload</td><td>(file: File) =&gt; Promise&lt;string&gt; | string</td><td>Upload images pasted, dropped or picked. Defaults to a data URL.</td></tr>
+                <tr><td>extensions</td><td>Extensions</td><td>Extra Tiptap extensions appended to the defaults.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="adapters">
+          <h2>Framework adapters</h2>
+          <p>
+            The core is framework-agnostic. React, Vue 2 and Vue 3 adapters can share
+            <code>createSevenEditorExtensions</code> and the same DOM-based features. Adapter
+            packages are on the roadmap.
+          </p>
+        </section>
+
+        <section id="platforms">
+          <h2>H5, iOS, Android &amp; React Native</h2>
+          <p>
+            SevenEditor is a DOM-based editor today, so the web core is the shared engine for
+            every platform.
+          </p>
+          <ul>
+            <li><strong>H5 / mobile web:</strong> touch-friendly block controls (tap a block), larger hit targets and a horizontally scrolling toolbar on narrow screens.</li>
+            <li><strong>iOS / Android:</strong> embed the editor in WKWebView or Android WebView and bridge content with <code>getHTML()</code>, <code>getJSON()</code>, <code>getMarkdown()</code> and <code>setContent()</code> / <code>setMarkdown()</code>.</li>
+            <li><strong>React Native:</strong> use react-native-webview with the same bridge. A native adapter sharing the ProseMirror schema and command layer is planned.</li>
+          </ul>
+          <p>
+            Current limits: there is no fully native ProseMirror view yet, touch drag comes from
+            the block action menu's move up/down actions, and hosts should handle safe-area
+            insets and virtual-keyboard layout for their WebView.
+          </p>
+        </section>
+
+        <section id="publishing">
+          <h2>Publishing</h2>
+          <p>
+            Build with <code>npm run build</code>, then run <code>npm publish --access public</code>
+            after logging in. The repository also includes GitHub Actions workflows for CI,
+            GitHub Pages and publishing from a GitHub release.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <span>MIT Licensed · SevenEditor</span>
+        <span>
+          <a href="./playground.html">Playground</a> ·
+          <a href="https://github.com/CHANG7MING/SevenEditor" target="_blank" rel="noreferrer">GitHub</a> ·
+          <a href="https://www.npmjs.com/package/seven-editor" target="_blank" rel="noreferrer">npm</a>
+        </span>
+      </div>
+    </footer>
+
+    <script type="module" src="./docs.ts"></script>
+  </body>
+</html>

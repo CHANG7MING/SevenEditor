@@ -32,6 +32,8 @@ export {
   floatingToolbarPluginKey,
   createDefaultFloatingToolbarItems,
 } from './floating-toolbar'
+export { ImageUpload } from './extensions/ImageUpload'
+export { SevenImage } from './extensions/SevenImage'
 export { openInputDialog } from './menu/InputDialog'
 export { MenuPopup } from './menu/MenuPopup'
 export { createSevenToolbar, createDefaultSevenToolbarItems } from './toolbar/SevenToolbar'
@@ -42,6 +44,8 @@ export {
   SEVEN_EDITOR_HIGHLIGHT_COLORS,
 } from './fonts'
 export type { Editor } from '@tiptap/core'
+export type { ImageUploader } from './utils/imageUpload'
+export type { ImageUploadOptions } from './extensions/ImageUpload'
 export type { CreateSevenEditorOptions, SevenEditorExtensionOptions } from './types'
 export type { InputDialogOptions } from './menu/InputDialog'
 export type { MenuPopupOpenOptions, MenuPopupOptions } from './menu/MenuPopup'

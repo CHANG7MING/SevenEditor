@@ -2,6 +2,7 @@ import type { EditorOptions, Extensions } from '@tiptap/core'
 import type { SlashMenuOptions } from './slash-menu/types'
 import type { FloatingToolbarOptions } from './floating-toolbar'
 import type { BlockControlsOptions } from './block-controls'
+import type { ImageUploader } from './utils/imageUpload'
 
 export interface SevenEditorExtensionOptions {
   /** Placeholder shown in empty text blocks. */
@@ -16,6 +17,8 @@ export interface SevenEditorExtensionOptions {
   floatingToolbar?: boolean | FloatingToolbarOptions
   /** Inline and block math (KaTeX). Defaults to true. */
   math?: boolean
+  /** Upload images pasted or dropped into the editor. Defaults to a data URL. */
+  imageUpload?: ImageUploader
   /** Markdown parsing/serialization via tiptap-markdown. Defaults to true. */
   markdown?: boolean
   /** Extra Tiptap extensions appended to the default set. */

@@ -13,7 +13,7 @@ import { Table } from '@tiptap/extension-table'
 import TableRow from '@tiptap/extension-table-row'
 import TableHeader from '@tiptap/extension-table-header'
 import TableCell from '@tiptap/extension-table-cell'
-import Image from '@tiptap/extension-image'
+import { SevenImage } from './extensions/SevenImage'
 import { Markdown } from 'tiptap-markdown'
 import { HeadingFoldExtension } from './extensions/HeadingFoldExtension'
 import { SevenCodeBlock, lowlight } from './extensions/SevenCodeBlock'
@@ -21,6 +21,7 @@ import { ContentMathBlock, ContentMathInline } from './extensions/MathExtension'
 import { SlashMenu } from './slash-menu'
 import { BlockControls } from './block-controls'
 import { FloatingToolbar } from './floating-toolbar'
+import { ImageUpload } from './extensions/ImageUpload'
 import type { CreateSevenEditorOptions, SevenEditorExtensionOptions } from './types'
 
 export const DEFAULT_PLACEHOLDER = 'Type "/" to insert blocks…'
@@ -39,6 +40,7 @@ export function createSevenEditorExtensions(
     blockControls = true,
     floatingToolbar = true,
     math = true,
+    imageUpload,
     markdown = true,
     extensions: extraExtensions = [],
   } = options
@@ -68,7 +70,8 @@ export function createSevenEditorExtensions(
     TableRow,
     TableHeader,
     TableCell,
-    Image,
+    SevenImage.configure({ allowBase64: true }),
+    ImageUpload.configure({ upload: imageUpload }),
   ]
 
   if (math) {
@@ -133,6 +136,7 @@ export function createSevenEditor(options: CreateSevenEditorOptions): Editor {
     blockControls,
     floatingToolbar,
     math,
+    imageUpload,
     markdown,
     extensions: extraExtensions,
     ...editorOptions

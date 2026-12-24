@@ -7,8 +7,16 @@
   --seven-accent: #2563eb;
   --seven-code-bg: #f6f8fa;
   --seven-highlight: #fef08a;
+  --seven-highlight-text: #1f2328;
   --seven-selection: #dbeafe;
   --seven-surface: #ffffff;
+  --seven-table-head: #f9fafb;
+  --seven-placeholder: #adb5bd;
+  --seven-hover-bg: #f0f1f3;
+  --seven-block-control: #9ca3af;
+  --seven-block-control-hover-bg: #eef2f7;
+  --seven-block-control-hover: #4b5563;
+  background: var(--seven-surface);
   position: relative;
   box-sizing: border-box;
   color: var(--seven-text);
@@ -17,6 +25,24 @@
   font-size: 16px;
   line-height: 1.75;
   text-align: left;
+}
+
+.seven-editor[data-theme="dark"] {
+  --seven-text: #e5e7eb;
+  --seven-muted: #94a3b8;
+  --seven-border: #334155;
+  --seven-accent: #818cf8;
+  --seven-code-bg: #1e293b;
+  --seven-highlight: #fde68a;
+  --seven-highlight-text: #1f2328;
+  --seven-selection: #1e3a8a;
+  --seven-surface: #151311;
+  --seven-table-head: #1e293b;
+  --seven-placeholder: #64748b;
+  --seven-hover-bg: #26221d;
+  --seven-block-control: #64748b;
+  --seven-block-control-hover-bg: #26221d;
+  --seven-block-control-hover: #cbd5e1;
 }
 
 .seven-editor *,
@@ -154,6 +180,7 @@
   padding: 0.1em 0.1em;
   border-radius: 2px;
   background: var(--seven-highlight);
+  color: var(--seven-highlight-text);
 }
 
 .seven-editor .ProseMirror hr {
@@ -173,6 +200,34 @@
 .seven-editor .ProseMirror img.ProseMirror-selectednode {
   outline: 2px solid var(--seven-accent);
   outline-offset: 2px;
+}
+
+.seven-image-resize {
+  position: relative;
+  display: block;
+  max-width: 100%;
+}
+
+.seven-image-resize__wrapper {
+  max-width: 100%;
+}
+
+.seven-image-resize__handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--seven-accent);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.16);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 2;
+}
+
+.seven-image-resize:hover .seven-image-resize__handle,
+.seven-image-resize.is-resizing .seven-image-resize__handle,
+.seven-image-resize__wrapper:hover .seven-image-resize__handle {
+  opacity: 1;
 }
 
 /* Tables */
@@ -198,7 +253,7 @@
 }
 
 .seven-editor .ProseMirror th {
-  background: #f9fafb;
+  background: var(--seven-table-head);
   font-weight: 600;
   text-align: left;
 }
@@ -288,7 +343,7 @@
 .seven-editor .ProseMirror h6.is-empty::before {
   float: left;
   height: 0;
-  color: #adb5bd;
+  color: var(--seven-placeholder);
   content: attr(data-placeholder);
   font-weight: 400;
   pointer-events: none;
@@ -326,7 +381,7 @@
 }
 
 .seven-editor .ProseMirror .seven-heading-fold-button:hover {
-  background: #f0f1f3;
+  background: var(--seven-hover-bg);
   box-shadow: 0 1px 2px rgba(31, 35, 41, 0.08);
 }
 
@@ -378,14 +433,14 @@
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: #9ca3af;
+  color: var(--seven-block-control);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .seven-block-controls__button:hover {
-  background: #eef2f7;
-  color: #4b5563;
+  background: var(--seven-block-control-hover-bg);
+  color: var(--seven-block-control-hover);
 }
 
 .seven-block-controls__button svg {
@@ -949,4 +1004,152 @@
 
 .seven-slash-menu__item--no-icon {
   grid-template-columns: 1fr;
+}
+
+
+/* Dark theme for UI attached to body (menus, toolbar, dialogs).
+   Enable by setting data-seven-theme="dark" on <html>. */
+html[data-seven-theme="dark"] .seven-slash-menu {
+  border-color: #334155;
+  background: #0f172a;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: #e5e7eb;
+}
+
+html[data-seven-theme="dark"] .seven-slash-menu__item.is-active,
+html[data-seven-theme="dark"] .seven-slash-menu__item:hover {
+  background: #1e293b;
+}
+
+html[data-seven-theme="dark"] .seven-slash-menu__icon {
+  border-color: #334155;
+  background: #0b1120;
+  color: #cbd5e1;
+}
+
+html[data-seven-theme="dark"] .seven-slash-menu__description {
+  color: #94a3b8;
+}
+
+html[data-seven-theme="dark"] .seven-floating-toolbar {
+  border-color: #334155;
+  background: #0f172a;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+html[data-seven-theme="dark"] .seven-floating-toolbar__button {
+  color: #94a3b8;
+}
+
+html[data-seven-theme="dark"] .seven-floating-toolbar__button:hover {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+html[data-seven-theme="dark"] .seven-floating-toolbar__button.is-active {
+  background: #1e3a8a;
+  color: #bfdbfe;
+}
+
+html[data-seven-theme="dark"] .seven-floating-toolbar__separator {
+  background: #334155;
+}
+
+html[data-seven-theme="dark"] .seven-toolbar {
+  border-bottom-color: #1f2937;
+  background: #151311;
+  color: #94a3b8;
+}
+
+html[data-seven-theme="dark"] .seven-toolbar__button {
+  color: #94a3b8;
+}
+
+html[data-seven-theme="dark"] .seven-toolbar__button:hover:not(:disabled) {
+  background: #26221d;
+  color: #c7d2fe;
+}
+
+html[data-seven-theme="dark"] .seven-toolbar__button.is-active {
+  background: #1e1b4b;
+  color: #c7d2fe;
+}
+
+html[data-seven-theme="dark"] .seven-toolbar__divider {
+  background: #334155;
+}
+
+html[data-seven-theme="dark"] .seven-block-controls__button {
+  color: #64748b;
+}
+
+html[data-seven-theme="dark"] .seven-block-controls__button:hover {
+  background: #26221d;
+  color: #cbd5e1;
+}
+
+html[data-seven-theme="dark"] .seven-input-dialog__panel {
+  background: #0f172a;
+  color: #e5e7eb;
+}
+
+html[data-seven-theme="dark"] .seven-input-dialog__label {
+  color: #94a3b8;
+}
+
+html[data-seven-theme="dark"] .seven-input-dialog__input {
+  border-color: #334155;
+  background: #0b1120;
+  color: #e5e7eb;
+}
+
+html[data-seven-theme="dark"] .seven-input-dialog__button {
+  border-color: #334155;
+  background: #111827;
+  color: #cbd5e1;
+}
+
+html[data-seven-theme="dark"] .seven-input-dialog__button--primary {
+  border-color: #4f46e5;
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+/* Touch devices: bigger hit targets and a single scrolling toolbar row */
+@media (pointer: coarse) {
+  .seven-block-controls__button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .seven-toolbar__button {
+    min-width: 34px;
+    height: 34px;
+  }
+
+  .seven-toolbar__button--menu {
+    padding: 0 10px;
+  }
+
+  .seven-floating-toolbar__button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .seven-code-block__action {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .seven-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .seven-toolbar__button {
+    flex: 0 0 auto;
+  }
 }
