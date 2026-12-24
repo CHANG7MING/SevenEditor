@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SevenEditor — Notion-style editor core</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta
+      name="description"
+      content="SevenEditor is a framework-agnostic, Notion-style rich text editor core built on Tiptap."
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">7</span>
+          <div>
+            <h1>SevenEditor</h1>
+            <p class="tagline">A framework-agnostic, Notion-style editor core built on Tiptap.</p>
+          </div>
+        </div>
+        <nav class="header-links" aria-label="Project links">
+          <a href="https://www.npmjs.com/package/seven-editor">npm</a>
+          <a href="https://github.com/CHANG7MING/SevenEditor">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="editor-card" aria-label="Editor demo">
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Formatting"></div>
+        <div id="editor"></div>
+        <div class="editor-status">
+          <span id="status">Ready</span>
+          <span id="count">0 characters</span>
+        </div>
+      </section>
+
+      <aside class="output-card" aria-label="Editor output">
+        <div class="output-tabs" role="tablist" aria-label="Output format">
+          <button
+            class="output-tab is-active"
+            data-output="markdown"
+            role="tab"
+            aria-selected="true"
+            type="button"
+          >
+            Markdown
+          </button>
+          <button
+            class="output-tab"
+            data-output="html"
+            role="tab"
+            aria-selected="false"
+            type="button"
+          >
+            HTML
+          </button>
+        </div>
+        <pre id="output" class="output-code"></pre>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      Built with Vite and Tiptap. Type <code>/</code> in the editor to open the block menu.
+    </footer>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

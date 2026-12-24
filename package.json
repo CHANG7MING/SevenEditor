@@ -1,0 +1,84 @@
+{
+  "name": "seven-editor",
+  "version": "0.1.0",
+  "description": "A framework-agnostic, Notion-style rich text editor built on Tiptap. Ships with a slash menu, Markdown support, tables, task lists and collapsible headings.",
+  "type": "module",
+  "main": "./dist/seven-editor.cjs",
+  "module": "./dist/seven-editor.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/seven-editor.js",
+      "require": "./dist/seven-editor.cjs"
+    },
+    "./style.css": "./dist/style.css",
+    "./styles.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "vite --config vite.demo.config.ts",
+    "build": "npm run build:lib && npm run build:demo",
+    "build:lib": "vite build && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
+    "build:demo": "vite build --config vite.demo.config.ts",
+    "preview": "vite preview --config vite.demo.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build:lib"
+  },
+  "keywords": [
+    "editor",
+    "rich-text",
+    "tiptap",
+    "notion",
+    "wysiwyg",
+    "markdown",
+    "vue",
+    "react",
+    "prosemirror"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CHANG7MING/SevenEditor.git"
+  },
+  "homepage": "https://chang7ming.github.io/SevenEditor/",
+  "bugs": {
+    "url": "https://github.com/CHANG7MING/SevenEditor/issues"
+  },
+  "author": "CHANG7MING",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-character-count": "^3.35.3",
+    "@tiptap/extension-highlight": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extension-table-cell": "^3.35.3",
+    "@tiptap/extension-table-header": "^3.35.3",
+    "@tiptap/extension-table-row": "^3.35.3",
+    "@tiptap/extension-task-item": "^3.35.3",
+    "@tiptap/extension-task-list": "^3.35.3",
+    "@tiptap/extension-text-align": "^3.35.3",
+    "@tiptap/extension-text-style": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "tiptap-markdown": "^0.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
+  }
+}
