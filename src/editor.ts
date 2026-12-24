@@ -1,8 +1,9 @@
 import { Editor } from '@tiptap/core'
 import type { Extensions } from '@tiptap/core'
+import type { SlashMenuOptions } from './slash-menu/types'
 import StarterKit from '@tiptap/starter-kit'
 import Highlight from '@tiptap/extension-highlight'
-import { TextStyle } from '@tiptap/extension-text-style'
+import { Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
 import Placeholder from '@tiptap/extension-placeholder'
 import CharacterCount from '@tiptap/extension-character-count'
 import TextAlign from '@tiptap/extension-text-align'
@@ -15,7 +16,11 @@ import TableCell from '@tiptap/extension-table-cell'
 import Image from '@tiptap/extension-image'
 import { Markdown } from 'tiptap-markdown'
 import { HeadingFoldExtension } from './extensions/HeadingFoldExtension'
+import { SevenCodeBlock, lowlight } from './extensions/SevenCodeBlock'
+import { ContentMathBlock, ContentMathInline } from './extensions/MathExtension'
 import { SlashMenu } from './slash-menu'
+import { BlockControls } from './block-controls'
+import { FloatingToolbar } from './floating-toolbar'
 import type { CreateSevenEditorOptions, SevenEditorExtensionOptions } from './types'
 
 export const DEFAULT_PLACEHOLDER = 'Type "/" to insert blocks…'
@@ -31,6 +36,9 @@ export function createSevenEditorExtensions(
     placeholder = DEFAULT_PLACEHOLDER,
     slashMenu = true,
     headingFold = true,
+    blockControls = true,
+    floatingToolbar = true,
+    math = true,
     markdown = true,
     extensions: extraExtensions = [],
   } = options
@@ -38,10 +46,15 @@ export function createSevenEditorExtensions(
   const extensions: Extensions = [
     StarterKit.configure({
       heading: { levels: [1, 2, 3, 4, 5, 6] },
+      codeBlock: false,
       link: { openOnClick: false, autolink: true, linkOnPaste: true },
     }),
+    SevenCodeBlock.configure({ lowlight }),
     Highlight.configure({ multicolor: true }),
     TextStyle,
+    Color,
+    FontFamily,
+    FontSize,
     Placeholder.configure({
       showOnlyCurrent: true,
       includeChildren: false,
@@ -58,6 +71,10 @@ export function createSevenEditorExtensions(
     Image,
   ]
 
+  if (math) {
+    extensions.push(ContentMathInline, ContentMathBlock)
+  }
+
   if (markdown) {
     extensions.push(
       Markdown.configure({
@@ -72,8 +89,30 @@ export function createSevenEditorExtensions(
 
   if (headingFold) extensions.push(HeadingFoldExtension)
 
+  const slashMenuOptions: SlashMenuOptions = {
+    ...(typeof slashMenu === 'object' ? slashMenu : {}),
+    ...(math ? {} : { includeMath: false }),
+  }
+
   if (slashMenu !== false) {
-    extensions.push(SlashMenu.configure(typeof slashMenu === 'object' ? slashMenu : {}))
+    extensions.push(SlashMenu.configure(slashMenuOptions))
+  }
+
+  if (blockControls !== false) {
+    const blockOptions =
+      typeof blockControls === 'object' ? blockControls : {}
+    extensions.push(
+      BlockControls.configure({
+        ...blockOptions,
+        slashMenuOptions: blockOptions.slashMenuOptions ?? slashMenuOptions,
+      }),
+    )
+  }
+
+  if (floatingToolbar !== false) {
+    extensions.push(
+      FloatingToolbar.configure(typeof floatingToolbar === 'object' ? floatingToolbar : {}),
+    )
   }
 
   if (extraExtensions.length > 0) extensions.push(...extraExtensions)
@@ -91,6 +130,9 @@ export function createSevenEditor(options: CreateSevenEditorOptions): Editor {
     placeholder,
     slashMenu,
     headingFold,
+    blockControls,
+    floatingToolbar,
+    math,
     markdown,
     extensions: extraExtensions,
     ...editorOptions
@@ -105,6 +147,8 @@ export function createSevenEditor(options: CreateSevenEditorOptions): Editor {
       placeholder,
       slashMenu,
       headingFold,
+      blockControls,
+      floatingToolbar,
       markdown,
       extensions: extraExtensions,
     }),

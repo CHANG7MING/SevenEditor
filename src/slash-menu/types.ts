@@ -24,9 +24,11 @@ export interface SlashMenuItem {
 export interface SlashMenuOptions {
   /** Replace the built-in items. */
   items?: SlashMenuItem[]
+  /** Include the built-in math commands. Defaults to true. */
+  includeMath?: boolean
   /**
    * Custom image picker for the built-in Image command.
-   * Defaults to window.prompt asking for an image URL.
+   * Defaults to an in-page dialog asking for an image URL.
    */
   requestImageUrl?: () => string | null | Promise<string | null>
 }

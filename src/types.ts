@@ -1,5 +1,7 @@
 import type { EditorOptions, Extensions } from '@tiptap/core'
 import type { SlashMenuOptions } from './slash-menu/types'
+import type { FloatingToolbarOptions } from './floating-toolbar'
+import type { BlockControlsOptions } from './block-controls'
 
 export interface SevenEditorExtensionOptions {
   /** Placeholder shown in empty text blocks. */
@@ -8,6 +10,12 @@ export interface SevenEditorExtensionOptions {
   slashMenu?: SlashMenuOptions | false
   /** Collapsible headings. Defaults to true. */
   headingFold?: boolean
+  /** Hover "+" and drag-handle block controls. Defaults to true. */
+  blockControls?: boolean | BlockControlsOptions
+  /** Floating formatting toolbar for text selections. Defaults to true. */
+  floatingToolbar?: boolean | FloatingToolbarOptions
+  /** Inline and block math (KaTeX). Defaults to true. */
+  math?: boolean
   /** Markdown parsing/serialization via tiptap-markdown. Defaults to true. */
   markdown?: boolean
   /** Extra Tiptap extensions appended to the default set. */

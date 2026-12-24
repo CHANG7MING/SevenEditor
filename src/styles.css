@@ -352,6 +352,122 @@
   display: none !important;
 }
 
+/* Hover block controls (+ and drag handle) */
+.seven-block-controls {
+  position: fixed;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  grid-column-gap: 1px;
+  padding: 2px;
+  border-radius: 6px;
+}
+
+.seven-block-controls[hidden] {
+  display: none !important;
+}
+
+.seven-block-controls__button {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.seven-block-controls__button:hover {
+  background: #eef2f7;
+  color: #4b5563;
+}
+
+.seven-block-controls__button svg {
+  pointer-events: none;
+}
+
+.seven-block-controls__grip {
+  cursor: grab;
+}
+
+.seven-block-controls__grip:active {
+  cursor: grabbing;
+}
+
+.seven-block-drop-indicator {
+  position: fixed;
+  z-index: 9997;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--seven-accent, #2563eb);
+  pointer-events: none;
+}
+
+.seven-block-drop-indicator[hidden] {
+  display: none !important;
+}
+
+.seven-editor .ProseMirror .seven-block-dragging {
+  opacity: 0.45;
+}
+
+/* Floating selection toolbar */
+.seven-floating-toolbar {
+  position: fixed;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.seven-floating-toolbar[hidden] {
+  display: none !important;
+}
+
+.seven-floating-toolbar__button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #4b5563;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.seven-floating-toolbar__button:hover {
+  background: #f1f5f9;
+  color: #111827;
+}
+
+.seven-floating-toolbar__button.is-active {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.seven-floating-toolbar__separator {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: #e5e7eb;
+}
+
 /* Slash menu (rendered on document.body, fixed to the caret) */
 .seven-slash-menu {
   position: fixed;
@@ -425,4 +541,412 @@
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+
+/* Code blocks, Mermaid previews and syntax highlighting */
+.seven-code-block {
+  margin: 0.75em 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.seven-code-block__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #1e293b;
+}
+
+.seven-code-block__language {
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.seven-code-block__actions {
+  display: flex;
+  align-items: center;
+  grid-column-gap: 4px;
+}
+
+.seven-code-block__action {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.seven-code-block__action:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.seven-code-block__action.is-copied {
+  color: #86efac;
+}
+
+.seven-code-block__action[hidden] {
+  display: none !important;
+}
+
+.seven-code-block__body {
+  position: relative;
+}
+
+.seven-code-block__preview {
+  min-height: 80px;
+  padding: 16px;
+  overflow-x: auto;
+  background: #ffffff;
+  color: #1f2328;
+}
+
+.seven-code-block__preview svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.seven-code-block__hint,
+.seven-code-block__error {
+  padding: 4px 0;
+  color: #6b7280;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+}
+
+.seven-code-block__error {
+  color: #b91c1c;
+  white-space: pre-wrap;
+}
+
+.seven-code-block [hidden] {
+  display: none !important;
+}
+
+.seven-editor .ProseMirror .seven-code-block pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.9em;
+  line-height: 1.65;
+}
+
+.seven-editor .ProseMirror .seven-code-block pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.seven-code-block .hljs-keyword,
+.seven-code-block .hljs-selector-tag,
+.seven-code-block .hljs-built_in,
+.seven-code-block .hljs-meta .hljs-keyword {
+  color: #c678dd;
+}
+
+.seven-code-block .hljs-string,
+.seven-code-block .hljs-attr,
+.seven-code-block .hljs-template-variable {
+  color: #98c379;
+}
+
+.seven-code-block .hljs-comment,
+.seven-code-block .hljs-quote {
+  color: #7f848e;
+  font-style: italic;
+}
+
+.seven-code-block .hljs-number,
+.seven-code-block .hljs-literal,
+.seven-code-block .hljs-symbol,
+.seven-code-block .hljs-bullet {
+  color: #d19a66;
+}
+
+.seven-code-block .hljs-title,
+.seven-code-block .hljs-name,
+.seven-code-block .hljs-section {
+  color: #61afef;
+}
+
+.seven-code-block .hljs-type,
+.seven-code-block .hljs-class .hljs-title,
+.seven-code-block .hljs-title.class_ {
+  color: #e5c07b;
+}
+
+.seven-code-block .hljs-variable,
+.seven-code-block .hljs-params,
+.seven-code-block .hljs-template-tag,
+.seven-code-block .hljs-tag {
+  color: #e06c75;
+}
+
+.seven-code-block .hljs-attribute,
+.seven-code-block .hljs-property,
+.seven-code-block .hljs-meta {
+  color: #56b6c2;
+}
+
+.seven-code-block .hljs-addition {
+  color: #98c379;
+  background: rgba(152, 195, 121, 0.12);
+}
+
+.seven-code-block .hljs-deletion {
+  color: #e06c75;
+  background: rgba(224, 108, 117, 0.12);
+}
+
+/* Math */
+.seven-editor .ProseMirror .math-inline {
+  display: inline-block;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.seven-editor .ProseMirror .math-block {
+  display: block;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.seven-editor .ProseMirror .math-inline.ProseMirror-selectednode,
+.seven-editor .ProseMirror .math-block.ProseMirror-selectednode {
+  outline: none;
+  border-radius: 4px;
+  background: rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 2px #3b82f6;
+}
+
+/* Toolbar */
+.seven-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e7e9ed;
+  background: #ffffff;
+  color: #64748b;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+}
+
+.seven-toolbar__button {
+  display: inline-flex;
+  min-width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  margin: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.seven-toolbar__button:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #2563eb;
+}
+
+.seven-toolbar__button.is-active {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.seven-toolbar__button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.seven-toolbar__button--menu {
+  width: auto;
+  padding: 0 8px;
+}
+
+.seven-toolbar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seven-toolbar__icon svg {
+  display: block;
+}
+
+.seven-toolbar__label {
+  margin-left: 4px;
+  overflow: hidden;
+  max-width: 110px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seven-toolbar__chevron {
+  display: inline-flex;
+  margin-left: 2px;
+  opacity: 0.7;
+}
+
+.seven-toolbar__divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: #e5e7eb;
+}
+
+.seven-toolbar__swatch {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 3px;
+}
+
+.seven-toolbar__swatch--none {
+  background: linear-gradient(
+    135deg,
+    transparent 45%,
+    #ef4444 45%,
+    #ef4444 55%,
+    transparent 55%
+  );
+}
+
+.seven-toolbar__color-letter {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* In-page input dialog (replaces window.prompt) */
+.seven-input-dialog {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+
+.seven-input-dialog__panel {
+  display: flex;
+  width: 420px;
+  max-width: 100%;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  color: #1f2328;
+}
+
+.seven-input-dialog__title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.seven-input-dialog__label {
+  display: flex;
+  flex-direction: column;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.seven-input-dialog__input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 11px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  outline: none;
+  color: #111827;
+  font: inherit;
+}
+
+.seven-input-dialog__input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.seven-input-dialog__error {
+  margin: 8px 0 0;
+  color: #dc2626;
+  font-size: 12px;
+}
+
+.seven-input-dialog__error[hidden] {
+  display: none;
+}
+
+.seven-input-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.seven-input-dialog__button {
+  margin-left: 8px;
+  padding: 8px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.seven-input-dialog__button--primary {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.seven-slash-menu__item--no-icon {
+  grid-template-columns: 1fr;
 }

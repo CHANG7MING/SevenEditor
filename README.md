@@ -3,21 +3,26 @@
 A framework-agnostic, Notion-style rich text editor core built on [Tiptap](https://tiptap.dev).
 
 SevenEditor ships the editor engine without a framework wrapper, so the same core can power
-React and Vue 2 / Vue 3 adapters in the future. The first release includes a vanilla API, a
-Vite demo site and a publishable npm package.
+React and Vue 2 / Vue 3 adapters in the future. It includes a vanilla API, a Vite demo site
+and a publishable npm package.
 
 ![SevenEditor demo](./docs/demo.png)
 
 ## Features
 
-- Slash command menu (`/`) with headings, lists, task lists, quotes, code blocks, tables,
-  dividers and images
-- Markdown parsing and serialization via `tiptap-markdown`
-- Collapsible headings (H1-H6)
-- Resizable tables, task lists, images, links, highlights, text alignment
-- Framework-agnostic core: `createSevenEditor` for vanilla apps and
-  `createSevenEditorExtensions` for React / Vue adapters
-- Typed ESM + CommonJS output, stylesheet included
+- Slash command menu (`/`), floating selection toolbar and hover block controls
+- Drag-and-drop blocks with a drop indicator, duplicate / move / delete block actions
+- Block `+` menu, collapsible headings, tables, task lists, images and text alignment
+- Formatting toolbar: undo/redo, block type, font family, font size, text color, highlight,
+  bold, italic, underline, strikethrough, inline code, link, image, lists, quote, table,
+  math formula and divider
+- Syntax-highlighted code blocks (lowlight / highlight.js) with language selector, copy
+  button and Mermaid previews
+- Inline and block math with KaTeX, plus an edit dialog
+- Markdown import/export via `tiptap-markdown`
+- Customizable slash menu items, floating toolbar items, block insert/action menus,
+  drag behavior, toolbar items and commercial-use font presets
+- Typed ESM + CommonJS output, stylesheet and KaTeX CSS included
 
 ## Install
 
@@ -28,8 +33,9 @@ npm install seven-editor
 ## Quick start
 
 ```ts
-import { createSevenEditor } from 'seven-editor'
+import { createSevenEditor, createSevenToolbar } from 'seven-editor'
 import 'seven-editor/style.css'
+import 'seven-editor/katex.css' // required when math is enabled (default)
 
 const editor = createSevenEditor({
   element: document.querySelector('#editor')!,
@@ -39,11 +45,13 @@ const editor = createSevenEditor({
     console.log(editor.getHTML())
   },
 })
+
+createSevenToolbar(editor, document.querySelector('#toolbar')!)
 ```
 
 The default `seven-editor` stylesheet expects the host element to have room for the heading
-fold buttons in the left gutter (about 26px). The demo gives the editor 36px of horizontal
-padding.
+fold buttons and block controls in the left gutter (about 26px). The demo gives the editor
+36px of horizontal padding.
 
 ## Options
 
@@ -55,8 +63,11 @@ padding.
 | `element` | `HTMLElement` | required | Element that hosts the editor |
 | `placeholder` | `string` | `Type "/" to insert blocks…` | Placeholder for empty text blocks |
 | `slashMenu` | `SlashMenuOptions \| false` | `true` | Slash menu options, or `false` to disable it |
+| `blockControls` | `BlockControlsOptions \| boolean` | `true` | Hover `+`, drag handle and block menu |
+| `floatingToolbar` | `FloatingToolbarOptions \| boolean` | `true` | Floating selection toolbar |
 | `headingFold` | `boolean` | `true` | Collapsible headings |
 | `markdown` | `boolean` | `true` | Markdown extension |
+| `math` | `boolean` | `true` | Inline / block KaTeX math |
 | `extensions` | `Extensions` | `[]` | Extra Tiptap extensions appended to the defaults |
 
 ## Markdown helpers
@@ -68,29 +79,87 @@ const markdown = getMarkdown(editor)
 setMarkdown(editor, '# Replaced from Markdown')
 ```
 
-## Slash menu
+## Custom menus, drag and floating toolbar
 
-Replace the built-in items or customize image picking:
+Every command surface is driven by plain item objects, so applications can keep the defaults
+and change what they need.
 
 ```ts
-import { createSevenEditor, createDefaultSlashItems } from 'seven-editor'
+import {
+  createSevenEditor,
+  createDefaultSlashItems,
+  createDefaultFloatingToolbarItems,
+} from 'seven-editor'
 
 const editor = createSevenEditor({
-  element: document.querySelector('#editor')!,
+  element,
   slashMenu: {
-    items: createDefaultSlashItems({
-      requestImageUrl: () => 'https://example.com/cover.png',
-    }),
-    requestImageUrl: async () => {
-      const file = await pickFile()
-      return uploadFile(file)
-    },
+    items: createDefaultSlashItems({ includeMath: true }),
+    requestImageUrl: () => pickOrUploadImage(),
+  },
+  floatingToolbar: {
+    items: [
+      ...createDefaultFloatingToolbarItems(),
+      {
+        title: 'Heading 2',
+        icon: 'H2',
+        command: (editor) => editor.chain().focus().setHeading({ level: 2 }).run(),
+      },
+    ],
+  },
+  blockControls: {
+    drag: true,
+    insertItems: createDefaultSlashItems(),
+    actions: ({ defaultItems }) =>
+      defaultItems.filter((item) => item.id !== 'delete'),
   },
 })
 ```
 
-Each item has `id`, `title`, `description`, `keywords`, `icon` (raw HTML) and a
-`command({ editor, range })` function.
+- `slashMenu.items` and `blockControls.insertItems` use `SlashMenuItem`
+  (`id`, `title`, `description`, `keywords`, `icon` HTML and `command({ editor, range })`).
+- `floatingToolbar.items` use `FloatingToolbarItem` (`title`, `icon` HTML, `command`,
+  optional `isActive`).
+- `blockControls.actions` receives `{ editor, pos, node, defaultItems }`.
+- `blockControls.drag: false` keeps the action menu but turns off dragging.
+- `MenuPopup` and `openInputDialog` are exported for building additional custom menus.
+
+## Toolbar and fonts
+
+`createSevenToolbar` builds the default toolbar shown in the demo. Customize it by passing
+your own item list to `items`; `createDefaultSevenToolbarItems` returns the defaults so you
+can filter, reorder or extend them.
+
+```ts
+import {
+  SEVEN_EDITOR_FONTS,
+  SEVEN_EDITOR_FONT_SIZES,
+  createDefaultSevenToolbarItems,
+  createSevenToolbar,
+} from 'seven-editor'
+
+const items = createDefaultSevenToolbarItems({
+  fonts: SEVEN_EDITOR_FONTS,
+  fontSizes: SEVEN_EDITOR_FONT_SIZES,
+})
+createSevenToolbar(editor, toolbarElement, { items })
+```
+
+SevenEditor does not bundle font files; the toolbar writes a CSS `font-family` value.
+`SEVEN_EDITOR_FONTS` only lists commercially usable families (SIL Open Font License 1.1,
+Apache License 2.0 and system fonts) and records the license for each entry. Load whichever
+families you offer in your app. The demo loads Inter, Lora and JetBrains Mono through
+`@fontsource` (dev dependencies, all open licensed).
+
+## Code blocks, Mermaid and math
+
+- Code blocks use `lowlight` with highlight.js common languages, a language selector, copy
+  feedback and line-friendly styling.
+- A code block with language `mermaid` renders a diagram preview by default. Use the header
+  button to switch between source and preview; Mermaid is loaded lazily on first render.
+- Math nodes render with KaTeX. Import `seven-editor/katex.css` (or
+  `katex/dist/katex.min.css`) when `math` is enabled. Double-click a formula to edit it.
+- Use `/` → **Inline Math**, **Math Block** or **Mermaid Diagram** to insert them.
 
 ## Framework adapters
 
@@ -106,9 +175,9 @@ const editor = useEditor({
 })
 ```
 
-Attach the `seven-editor` class (or import the stylesheet and wrap the editor in a
-`.seven-editor` container) so the theme applies. The slash menu and heading folding are plain
-DOM and work with any framework.
+Attach the `seven-editor` class (or wrap the editor in a `.seven-editor` container) and import
+`seven-editor/style.css` so the theme applies. The slash menu, floating toolbar, block
+controls and code block node view are plain DOM and work with any framework.
 
 React adapter, Vue 2 adapter and Vue 3 adapter packages are on the roadmap.
 
@@ -130,6 +199,7 @@ The library build outputs:
 - `dist/seven-editor.cjs` (CommonJS)
 - `dist/index.d.ts`
 - `dist/style.css`
+- `dist/katex.css` and `dist/fonts/`
 
 ## Publishing to npm
 
@@ -148,3 +218,7 @@ published on GitHub with Pages configured to use GitHub Actions.
 ## License
 
 [MIT](./LICENSE)
+
+Font notes: Inter, Lora, JetBrains Mono, Noto Sans SC, Noto Serif SC, Source Sans 3,
+Merriweather, Playfair Display, LXGW WenKai, Fira Code are under the SIL Open Font License
+1.1; Roboto and Open Sans are under the Apache License 2.0. SevenEditor ships no font files.

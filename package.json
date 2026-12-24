@@ -1,7 +1,7 @@
 {
   "name": "seven-editor",
   "version": "0.1.0",
-  "description": "A framework-agnostic, Notion-style rich text editor built on Tiptap. Ships with a slash menu, Markdown support, tables, task lists and collapsible headings.",
+  "description": "A framework-agnostic, Notion-style rich text editor built on Tiptap with slash menu, floating toolbar, block drag-and-drop, code highlighting, Mermaid, KaTeX math, Markdown, tables and collapsible headings.",
   "type": "module",
   "main": "./dist/seven-editor.cjs",
   "module": "./dist/seven-editor.js",
@@ -14,6 +14,7 @@
     },
     "./style.css": "./dist/style.css",
     "./styles.css": "./dist/style.css",
+    "./katex.css": "./dist/katex.css",
     "./package.json": "./package.json"
   },
   "files": [
@@ -40,6 +41,9 @@
     "notion",
     "wysiwyg",
     "markdown",
+    "mermaid",
+    "katex",
+    "math",
     "vue",
     "react",
     "prosemirror"
@@ -60,6 +64,7 @@
   "dependencies": {
     "@tiptap/core": "^3.35.3",
     "@tiptap/extension-character-count": "^3.35.3",
+    "@tiptap/extension-code-block-lowlight": "^3.35.3",
     "@tiptap/extension-highlight": "^3.35.3",
     "@tiptap/extension-image": "^3.35.3",
     "@tiptap/extension-placeholder": "^3.35.3",
@@ -73,9 +78,16 @@
     "@tiptap/extension-text-style": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
+    "katex": "^0.19.1",
+    "lowlight": "^3.3.0",
+    "lucide": "^1.96.0",
+    "mermaid": "^11.17.2",
     "tiptap-markdown": "^0.9.0"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
     "@types/node": "^22.0.0",
     "typescript": "~5.9.3",
     "vite": "^7.3.8",

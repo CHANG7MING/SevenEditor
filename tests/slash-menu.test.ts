@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { filterSlashItems, matchSlashTrigger } from '../src/slash-menu/detect'
+import { createDefaultSlashItems } from '../src/slash-menu/items'
 
 describe('matchSlashTrigger', () => {
   it('detects a slash at the start of a line', () => {
@@ -40,5 +41,19 @@ describe('filterSlashItems', () => {
 
   it('returns an empty list for no match', () => {
     expect(filterSlashItems(items, 'zzz')).toEqual([])
+  })
+})
+
+describe('default slash items', () => {
+  it('includes math and mermaid commands by default', () => {
+    const ids = createDefaultSlashItems().map((item) => item.id)
+    expect(ids).toEqual(expect.arrayContaining(['inlineMath', 'mathBlock', 'mermaid', 'table', 'image']))
+  })
+
+  it('can hide math commands when math is disabled', () => {
+    const ids = createDefaultSlashItems({ includeMath: false }).map((item) => item.id)
+    expect(ids).not.toContain('inlineMath')
+    expect(ids).not.toContain('mathBlock')
+    expect(ids).toContain('mermaid')
   })
 })

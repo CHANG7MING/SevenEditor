@@ -1,9 +1,11 @@
-import type { SlashMenuItem, SlashMenuOptions } from './types'
+import type { Editor } from '@tiptap/core'
+import type { SlashMenuItem, SlashMenuOptions, SlashMenuRange } from './types'
+import { openInputDialog } from '../menu/InputDialog'
 
 const icon = (body: string) =>
   `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
 
-const icons = {
+export const slashMenuIcons = {
   paragraph: icon('<path d="M5 6h14M5 12h14M5 18h9"/>'),
   heading1: icon('<path d="M4 5v14M14 5v14M4 12h10"/><path d="M19 19V9l-2.5 1.5"/>'),
   heading2: icon('<path d="M4 5v14M14 5v14M4 12h10"/><path d="M17 10a3 3 0 1 1 5 2l-5 7h5"/>'),
@@ -23,6 +25,13 @@ const icons = {
     '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
   ),
   divider: icon('<path d="M4 12h16"/>'),
+  inlineMath:
+    '<span style="font-family:Georgia,\'Times New Roman\',serif;font-size:16px;font-weight:600">$</span>',
+  mathBlock:
+    '<span style="font-family:Georgia,\'Times New Roman\',serif;font-size:14px;font-weight:600">$$</span>',
+  mermaid: icon(
+    '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/><circle cx="17" cy="14" r="1"/>',
+  ),
   image: icon(
     '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 16l-5-5-8 8"/>',
   ),
@@ -33,7 +42,12 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
     options.requestImageUrl ??
     (() => {
       if (typeof window === 'undefined') return null
-      return window.prompt('Image URL')
+      return openInputDialog({
+        title: 'Insert image',
+        label: 'Image URL',
+        placeholder: 'https://example.com/image.png',
+        validate: (value) => (value ? null : 'Enter an image URL'),
+      })
     })
 
   return [
@@ -42,7 +56,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Text',
       description: 'Just start writing with plain text',
       keywords: ['paragraph', 'p', 'text', 'plain'],
-      icon: icons.paragraph,
+      icon: slashMenuIcons.paragraph,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).setParagraph().run()
       },
@@ -52,7 +66,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Heading 1',
       description: 'Big section heading',
       keywords: ['h1', 'title', 'heading'],
-      icon: icons.heading1,
+      icon: slashMenuIcons.heading1,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).setHeading({ level: 1 }).run()
       },
@@ -62,7 +76,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Heading 2',
       description: 'Medium section heading',
       keywords: ['h2', 'subtitle', 'heading'],
-      icon: icons.heading2,
+      icon: slashMenuIcons.heading2,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).setHeading({ level: 2 }).run()
       },
@@ -72,7 +86,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Heading 3',
       description: 'Small section heading',
       keywords: ['h3', 'heading'],
-      icon: icons.heading3,
+      icon: slashMenuIcons.heading3,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).setHeading({ level: 3 }).run()
       },
@@ -82,7 +96,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Bullet List',
       description: 'Create a simple bulleted list',
       keywords: ['ul', 'list', 'unordered'],
-      icon: icons.bulletList,
+      icon: slashMenuIcons.bulletList,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).toggleBulletList().run()
       },
@@ -92,7 +106,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Numbered List',
       description: 'Create a list with numbering',
       keywords: ['ol', 'list', 'ordered', 'number'],
-      icon: icons.orderedList,
+      icon: slashMenuIcons.orderedList,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).toggleOrderedList().run()
       },
@@ -102,7 +116,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Task List',
       description: 'Track tasks with a to-do list',
       keywords: ['todo', 'checkbox', 'checklist', 'task'],
-      icon: icons.taskList,
+      icon: slashMenuIcons.taskList,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).toggleTaskList().run()
       },
@@ -112,7 +126,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Quote',
       description: 'Capture a quote',
       keywords: ['blockquote', 'citation'],
-      icon: icons.quote,
+      icon: slashMenuIcons.quote,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).toggleBlockquote().run()
       },
@@ -122,7 +136,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Code Block',
       description: 'Capture a code snippet',
       keywords: ['pre', 'code', 'snippet'],
-      icon: icons.codeBlock,
+      icon: slashMenuIcons.codeBlock,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).toggleCodeBlock().run()
       },
@@ -132,7 +146,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Table',
       description: 'Insert a 3 x 3 table',
       keywords: ['grid', 'rows', 'columns'],
-      icon: icons.table,
+      icon: slashMenuIcons.table,
       command: ({ editor, range }) => {
         editor
           .chain()
@@ -147,9 +161,67 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Divider',
       description: 'Visually divide the document',
       keywords: ['hr', 'horizontal rule', 'separator', 'line'],
-      icon: icons.divider,
+      icon: slashMenuIcons.divider,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).setHorizontalRule().run()
+      },
+    },
+    ...(options.includeMath === false
+      ? []
+      : [
+          {
+            id: 'inlineMath',
+            title: 'Inline Math',
+            description: 'Insert an inline LaTeX formula',
+            keywords: ['math', 'latex', 'formula', 'equation'],
+            icon: slashMenuIcons.inlineMath,
+            command: ({ editor, range }: { editor: Editor; range: SlashMenuRange }) => {
+              editor.chain().focus().deleteRange(range).run()
+              void openInputDialog({
+                title: 'Insert inline math',
+                label: 'LaTeX',
+                placeholder: 'E = mc^2',
+                validate: (value) => (value ? null : 'Enter a LaTeX formula'),
+              }).then((text) => {
+                if (!text) return
+                editor.chain().focus().insertContent({ type: 'mathInline', attrs: { text } }).run()
+              })
+            },
+          },
+          {
+            id: 'mathBlock',
+            title: 'Math Block',
+            description: 'Insert a display LaTeX formula',
+            keywords: ['math', 'latex', 'formula', 'equation', 'block'],
+            icon: slashMenuIcons.mathBlock,
+            command: ({ editor, range }: { editor: Editor; range: SlashMenuRange }) => {
+              editor.chain().focus().deleteRange(range).run()
+              void openInputDialog({
+                title: 'Insert math block',
+                label: 'LaTeX',
+                placeholder: '\\int_0^1 x^2 dx',
+                validate: (value) => (value ? null : 'Enter a LaTeX formula'),
+              }).then((text) => {
+                if (!text) return
+                editor.chain().focus().insertContent({ type: 'mathBlock', attrs: { text } }).run()
+              })
+            },
+          },
+        ]),
+    {
+      id: 'mermaid',
+      title: 'Mermaid Diagram',
+      description: 'Insert a Mermaid code block',
+      keywords: ['mermaid', 'diagram', 'flowchart', 'chart'],
+      icon: slashMenuIcons.mermaid,
+      command: ({ editor, range }) => {
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .setCodeBlock({ language: 'mermaid' })
+          .insertContent('graph TD\n  A[Start] --> B[End]')
+          .run()
       },
     },
     {
@@ -157,7 +229,7 @@ export function createDefaultSlashItems(options: SlashMenuOptions = {}): SlashMe
       title: 'Image',
       description: 'Embed an image by URL',
       keywords: ['img', 'picture', 'photo', 'media'],
-      icon: icons.image,
+      icon: slashMenuIcons.image,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).run()
         Promise.resolve(requestImageUrl())

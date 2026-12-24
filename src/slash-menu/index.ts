@@ -30,16 +30,13 @@ export const SlashMenu = Extension.create<SlashMenuOptions>({
             },
           }
         },
-        props: {
-          handleKeyDown: (_view, event) => menu?.handleKeyDown(event) ?? false,
-        },
       }),
     ]
   },
 })
 
 export { SlashMenuView } from './menu'
-export { createDefaultSlashItems } from './items'
+export { createDefaultSlashItems, slashMenuIcons } from './items'
 export { filterSlashItems, matchSlashTrigger } from './detect'
 export type {
   SlashMenuCommandProps,
