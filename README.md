@@ -35,6 +35,8 @@ the editor runtime.
   SPA with live Markdown / HTML / JSON source panels
 - Editor **Inspector** tab: radial extension and command map with packages and groups, legend
   filters, search, list view, detail sheet and a boot replay timeline
+- Standalone WebView bridge page at `/webview/` with a typed message API for
+  WKWebView, Android WebView and `react-native-webview`
 - Light and dark themes, driven by `data-theme` / `data-seven-theme` attributes
 - English and Chinese demo routes plus a `locale` option for the built-in editor menus,
   toolbar and dialogs
@@ -109,6 +111,7 @@ npm run dev
 # docs:       http://localhost:5173/docs/
 # playground: http://localhost:5173/playground/
 # 中文:       http://localhost:5173/zh/
+# webview:    http://localhost:5173/webview/
 ```
 
 The playground keeps the editor on the left and a source panel on the right with editable
@@ -291,7 +294,8 @@ React adapter, Vue 2 adapter and Vue 3 adapter packages are on the roadmap.
 ## H5, iOS, Android and React Native
 
 SevenEditor is a DOM-based editor today, so the web core is the shared engine for every
-platform.
+platform. The demo build also ships a standalone bridge page at `/webview/`, with matching
+host classes in [`examples/native`](./examples/native):
 
 - **H5 / mobile web:** the default styles include touch-friendly block controls (tap a block
   to show `+` and the drag handle), larger hit targets on coarse pointers and a single
@@ -301,9 +305,14 @@ platform.
   `setMarkdown()` as the bridge payload.
 - **React Native:** use `react-native-webview` with the same bridge. A native React Native
   adapter that shares the ProseMirror schema and command layer is planned.
-- **Current limits:** there is no fully native ProseMirror view yet, touch drag comes from
-  the block action menu's move up/down actions, and hosts should handle safe-area insets and
-  virtual-keyboard layout for their WebView.
+- **WebView bridge:** load `/webview/` in WKWebView, Android WebView or
+  `react-native-webview`. It exposes `window.SevenEditorBridge.command(action, payload)` and
+  posts `seven-editor:ready`, `seven-editor:change` and `seven-editor:response` messages.
+  Query parameters set `locale`, `theme` and `readonly`. The protocol is documented in
+  [`examples/native/README.md`](./examples/native/README.md).
+- **Current limits:** this is a WebView adapter, not a native ProseMirror view; touch drag
+  comes from the block action menu's move up/down actions, and hosts should handle safe-area
+  insets and virtual-keyboard layout for their WebView.
 
 ## Development
 

@@ -304,6 +304,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
               ))}
             </ul>
             <p>{docs.platforms.limits}</p>
+            <p><RichText text={docs.platforms.bridge} /></p>
           </section>
 
           <section id="publishing">

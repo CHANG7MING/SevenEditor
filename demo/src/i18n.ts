@@ -195,6 +195,7 @@ const en = {
         { strong: 'React Native:', text: ' use react-native-webview with the same bridge. A native adapter sharing the ProseMirror schema and command layer is planned.' },
       ],
       limits: "Current limits: there is no fully native ProseMirror view yet, touch drag comes from the block action menu's move up/down actions, and hosts should handle safe-area insets and virtual-keyboard layout for their WebView.",
+      bridge: 'The demo build also ships a standalone WebView bridge at `/webview/` for WKWebView, Android WebView and react-native-webview. It exposes `window.SevenEditorBridge.command(...)` and posts ready / change messages; reference hosts live in `examples/native/`.',
     },
     publishing: {
       title: 'Publishing',
@@ -464,6 +465,7 @@ const zh: typeof en = {
         { strong: 'React Native：', text: ' 使用 react-native-webview 和同一套桥接方式。共享 ProseMirror schema 与命令层的原生适配器已在计划中。' },
       ],
       limits: '当前限制：还没有完全原生的 ProseMirror 视图，触屏拖拽通过块操作菜单的上移/下移实现，宿主需要自行处理 WebView 的安全区和虚拟键盘布局。',
+      bridge: '演示构建还提供独立的 WebView 桥接页 `/webview/`，用于 WKWebView、Android WebView 和 react-native-webview。它暴露 `window.SevenEditorBridge.command(...)`，并发送 ready / change 消息；参考宿主代码在 `examples/native/`。',
     },
     publishing: {
       title: '发布',

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 
-const cleanRoutes = ['/docs', '/playground', '/zh', '/zh/docs', '/zh/playground']
+const cleanRoutes = ['/docs', '/playground', '/zh', '/zh/docs', '/zh/playground', '/webview']
 
 const trailingSlash = () => {
   const middleware: Connect.NextHandleFunction = (req, res, next) => {
@@ -37,5 +37,11 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL('./dist-demo', import.meta.url)),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        index: fileURLToPath(new URL('./demo/index.html', import.meta.url)),
+        webview: fileURLToPath(new URL('./demo/webview/index.html', import.meta.url)),
+      },
+    },
   },
 })

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>SevenEditor WebView bridge</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="native-app">
+      <header class="native-topbar">
+        <span class="native-brand">
+          <span class="native-brand__mark" aria-hidden="true">7</span>
+          SevenEditor
+        </span>
+        <span class="native-status" id="native-status">Starting…</span>
+      </header>
+      <div id="toolbar"></div>
+      <main id="editor" class="native-editor"></main>
+    </div>
+    <script type="module" src="../src/webview.ts"></script>
+  </body>
+</html>

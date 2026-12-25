@@ -201,8 +201,8 @@ export function setupLanding(root: HTMLElement): () => void {
           { opacity: 1, transform: 'none' },
         ],
         {
-          duration: 520,
-          delay: 280 + index * 110,
+          duration: 420,
+          delay: 160 + index * 80,
           easing: 'cubic-bezier(.2,.7,.3,1)',
           fill: 'backwards',
         },
@@ -218,8 +218,8 @@ export function setupLanding(root: HTMLElement): () => void {
           { opacity: 1, transform: 'none' },
         ],
         {
-          duration: 420,
-          delay: 900 + index * 100,
+          duration: 340,
+          delay: 520 + index * 80,
           easing: 'cubic-bezier(.2,.7,.3,1)',
           fill: 'backwards',
         },
@@ -244,16 +244,16 @@ export function setupLanding(root: HTMLElement): () => void {
     }
 
     if (currentWord) {
-      animateGiant(currentWord, 'in', direction > 0 ? 'up' : 'down', 400)
+      animateGiant(currentWord, 'in', direction > 0 ? 'up' : 'down', 200)
     }
     if (targetWord) {
       const startState: WordState = direction > 0 ? 'down' : 'up'
-      animateGiant(targetWord, startState, 'in', 1100)
+      animateGiant(targetWord, startState, 'in', 560)
     }
     playSectionEnter(target)
 
     const start = performance.now()
-    const duration = 1600
+    const duration = 1000
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration)
@@ -368,7 +368,7 @@ export function setupLanding(root: HTMLElement): () => void {
     }
     // A long quiet period is required before another wheel gesture can move
     // the page. This swallows trackpad momentum and the tail of a flick.
-    if (gap > 700) wheelConsumed = false
+    if (gap > 600) wheelConsumed = false
     if (wheelConsumed) return
 
     let delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
@@ -380,7 +380,7 @@ export function setupLanding(root: HTMLElement): () => void {
     // the transition belongs to the same gesture and is ignored.
     wheelConsumed = true
     if (!animating) {
-      wheelCooldownUntil = now + 2400
+      wheelCooldownUntil = now + 1100
       requestStep(delta > 0 ? 1 : -1)
     }
   }

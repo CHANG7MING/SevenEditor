@@ -1,0 +1,83 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.native-app {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+}
+
+.native-topbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.native-brand {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.native-brand__mark {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  margin-right: 9px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.native-status {
+  overflow: hidden;
+  max-width: 55vw;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.native-editor {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 28px 36px 80px;
+  background: var(--surface);
+}
+
+.native-editor .ProseMirror {
+  min-height: 100%;
+  outline: none;
+}
+
+.native-editor[data-readonly='true'] .ProseMirror {
+  opacity: 0.72;
+}
+
+@media (max-width: 680px) {
+  .native-editor {
+    padding: 20px 20px 60px;
+  }
+}
