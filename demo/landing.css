@@ -265,6 +265,15 @@ html[data-seven-theme="dark"] .landing-page {
   white-space: nowrap;
 }
 
+.giant__strips {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
 .giant__strip {
   position: absolute;
   top: 0;
@@ -280,7 +289,6 @@ html[data-seven-theme="dark"] .landing-page {
   font: inherit;
   line-height: inherit;
   letter-spacing: inherit;
-  will-change: transform;
 }
 
 .giant--hero {

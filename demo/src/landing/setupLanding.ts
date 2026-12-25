@@ -1,14 +1,10 @@
 type WordState = 'in' | 'up' | 'down'
 
-interface Strip {
-  span: HTMLSpanElement
-}
-
 interface GiantInfo {
   el: HTMLElement
   ghost: HTMLElement
   word: string
-  strips: Strip[]
+  stage: HTMLElement
   state: WordState
   version: number
 }
@@ -44,31 +40,23 @@ export function setupLanding(root: HTMLElement): () => void {
   let animating = false
   let inputEnabled = false
   let introDone = false
-  let pendingDir: 1 | -1 | null = null
-  let stepTimer: number | null = null
   let introTimer: number | null = null
   let failsafeTimer: number | null = null
   let resizeTimer: number | null = null
-  let lastStep = 0
   let rafId: number | null = null
   let lastWheelTime = 0
-  let wheelHistory: number[] = []
-  let wheelArmed = true
+  let wheelConsumed = false
+  let wheelCooldownUntil = 0
   let touchStartY: number | null = null
   let touchConsumed = false
 
   const setGiantState = (giant: GiantInfo, state: WordState) => {
     giant.state = state
-    const transform = transformFor(state)
-    giant.strips.forEach(({ span }) => {
-      span.style.transform = transform
-    })
+    giant.stage.style.transform = transformFor(state)
   }
 
   const settleGiant = (giant: GiantInfo, state: WordState) => {
-    giant.strips.forEach(({ span }) => {
-      span.getAnimations().forEach((animation) => animation.cancel())
-    })
+    giant.stage.getAnimations().forEach((animation) => animation.cancel())
     setGiantState(giant, state)
   }
 
@@ -82,30 +70,29 @@ export function setupLanding(root: HTMLElement): () => void {
     const toTransform = transformFor(to)
     giant.version += 1
     const version = giant.version
-    giant.strips.forEach(({ span }) => {
-      span.getAnimations().forEach((animation) => animation.cancel())
-      span.style.transform = toTransform
-      const animation = span.animate(
-        [{ transform: fromTransform }, { transform: toTransform }],
-        {
-          duration: 360,
-          delay: baseDelay,
-          easing:
-            to === 'in'
-              ? 'cubic-bezier(.22,.8,.3,1)'
-              : 'cubic-bezier(.6,0,.8,.4)',
-          fill: 'backwards',
-        },
-      )
-      void animation.finished
-        .then(() => {
-          if (giant.version === version && giant.state === to) {
-            animation.cancel()
-            span.style.transform = toTransform
-          }
-        })
-        .catch(() => undefined)
-    })
+    const stage = giant.stage
+    stage.getAnimations().forEach((animation) => animation.cancel())
+    stage.style.transform = toTransform
+    const animation = stage.animate(
+      [{ transform: fromTransform }, { transform: toTransform }],
+      {
+        duration: 360,
+        delay: baseDelay,
+        easing:
+          to === 'in'
+            ? 'cubic-bezier(.22,.8,.3,1)'
+            : 'cubic-bezier(.6,0,.8,.4)',
+        fill: 'backwards',
+      },
+    )
+    void animation.finished
+      .then(() => {
+        if (giant.version === version && giant.state === to) {
+          animation.cancel()
+          stage.style.transform = toTransform
+        }
+      })
+      .catch(() => undefined)
     giant.state = to
   }
 
@@ -125,7 +112,7 @@ export function setupLanding(root: HTMLElement): () => void {
       const ghost = el.querySelector<HTMLElement>('.giant__ghost')
       if (!ghost) return
       const word = ghost.textContent ?? ''
-      el.querySelectorAll('.giant__strip').forEach((strip) => strip.remove())
+      el.querySelectorAll('.giant__strips, .giant__strip').forEach((strip) => strip.remove())
 
       const targetWidth = el.getBoundingClientRect().width || el.clientWidth
       el.style.fontSize = '100px'
@@ -135,7 +122,8 @@ export function setupLanding(root: HTMLElement): () => void {
 
       const stripWidth = Math.max(6, Math.round(Math.max(6, 26 * scale) * dpr) / dpr)
       const count = Math.ceil(targetWidth / stripWidth) + 1
-      const strips: Strip[] = []
+      const stage = document.createElement('div')
+      stage.className = 'giant__strips'
 
       for (let index = 0; index < count; index += 1) {
         const strip = document.createElement('div')
@@ -147,11 +135,11 @@ export function setupLanding(root: HTMLElement): () => void {
         span.textContent = word
         span.style.left = `${-index * stripWidth}px`
         strip.appendChild(span)
-        el.appendChild(strip)
-        strips.push({ span })
+        stage.appendChild(strip)
       }
 
-      const giant: GiantInfo = { el, ghost, word, strips, state: 'down', version: 0 }
+      el.appendChild(stage)
+      const giant: GiantInfo = { el, ghost, word, stage, state: 'down', version: 0 }
       setGiantState(giant, 'down')
       giants.push(giant)
     })
@@ -191,12 +179,7 @@ export function setupLanding(root: HTMLElement): () => void {
       rafId = null
     }
     animating = false
-    pendingDir = null
     pos = idx
-    if (stepTimer !== null) {
-      window.clearTimeout(stepTimer)
-      stepTimer = null
-    }
 
     buildGiants()
     if (introDone) {
@@ -250,7 +233,6 @@ export function setupLanding(root: HTMLElement): () => void {
     const targetWord = giantForSection(target)
 
     animating = true
-    lastStep = performance.now()
     idx = target
 
     if (reduceMotion) {
@@ -299,23 +281,9 @@ export function setupLanding(root: HTMLElement): () => void {
   }
 
   const requestStep = (direction: 1 | -1) => {
-    if (!inputEnabled) return
+    if (!inputEnabled || animating) return
     const next = clamp(idx + direction, 0, sections.length - 1)
     if (next === idx) return
-    const now = performance.now()
-    if (animating || now - lastStep < 1650) {
-      pendingDir = direction
-      if (stepTimer === null) {
-        const wait = Math.max(16, lastStep + 1650 - now)
-        stepTimer = window.setTimeout(() => {
-          stepTimer = null
-          const pending = pendingDir
-          pendingDir = null
-          if (pending !== null) requestStep(pending)
-        }, wait)
-      }
-      return
-    }
     startTransition(next, direction)
   }
 
@@ -392,41 +360,27 @@ export function setupLanding(root: HTMLElement): () => void {
     if (!inputEnabled) return
 
     const now = performance.now()
+    const gap = now - lastWheelTime
+    lastWheelTime = now
+    if (now < wheelCooldownUntil) {
+      wheelConsumed = true
+      return
+    }
+    // A long quiet period is required before another wheel gesture can move
+    // the page. This swallows trackpad momentum and the tail of a flick.
+    if (gap > 700) wheelConsumed = false
+    if (wheelConsumed) return
+
     let delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
     if (event.deltaMode === 1) delta *= 33
     else if (event.deltaMode === 2) delta *= window.innerHeight
-    const magnitude = Math.abs(delta)
-    if (magnitude < 1) return
+    if (Math.abs(delta) < 1) return
 
-    const gap = now - lastWheelTime
-    lastWheelTime = now
-    if (gap > 180) {
-      wheelHistory = []
-      wheelArmed = true
-    }
-
-    const previous = wheelHistory.slice(-4)
-    const average = previous.length
-      ? previous.reduce((sum, value) => sum + value, 0) / previous.length
-      : 0
-    wheelHistory.push(magnitude)
-    if (wheelHistory.length > 8) wheelHistory.shift()
-
-    if (previous.length && magnitude < previous[previous.length - 1] * 0.97) {
-      wheelArmed = true
-    }
-
-    const impulse =
-      wheelArmed && (previous.length === 0 || magnitude > average * 1.35 + 2)
-    if (impulse) wheelArmed = false
-
-    const sustained =
-      previous.length >= 2 &&
-      magnitude >= average * 0.98 &&
-      magnitude >= 8 &&
-      now - lastStep >= 1650
-
-    if (impulse || sustained) {
+    // One wheel gesture moves at most one screen. Momentum during or after
+    // the transition belongs to the same gesture and is ignored.
+    wheelConsumed = true
+    if (!animating) {
+      wheelCooldownUntil = now + 2400
       requestStep(delta > 0 ? 1 : -1)
     }
   }
@@ -462,10 +416,10 @@ export function setupLanding(root: HTMLElement): () => void {
       (event.key === ' ' && !interactive)
     ) {
       event.preventDefault()
-      requestStep(1)
+      if (!event.repeat) requestStep(1)
     } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
       event.preventDefault()
-      requestStep(-1)
+      if (!event.repeat) requestStep(-1)
     }
   }
 
@@ -514,7 +468,6 @@ export function setupLanding(root: HTMLElement): () => void {
     destroyed = true
     if (introTimer !== null) window.clearTimeout(introTimer)
     if (failsafeTimer !== null) window.clearTimeout(failsafeTimer)
-    if (stepTimer !== null) window.clearTimeout(stepTimer)
     if (resizeTimer !== null) window.clearTimeout(resizeTimer)
     if (rafId !== null) cancelAnimationFrame(rafId)
     window.removeEventListener('wheel', handleWheel)

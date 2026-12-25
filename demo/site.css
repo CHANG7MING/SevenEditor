@@ -863,6 +863,19 @@ html[data-seven-theme="dark"] .site-nav {
   align-items: center;
 }
 
+/* Header actions are compact controls, not the stacked docs buttons. */
+.editor-card__header .button,
+.inspector__header .button {
+  margin: 0;
+}
+
+@media (max-width: 1060px) {
+  .inspector__tabs .tab {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+}
+
 .tab {
   margin: 0 2px;
   padding: 8px 10px;
