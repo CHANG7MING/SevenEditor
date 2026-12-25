@@ -29,6 +29,7 @@ const en = {
       playground: 'Open Playground',
       docs: 'Read the docs',
       meta: '0.1.0 · npm install seven-editor',
+      by: 'by',
       giant: 'seven',
       menu: {
         kicker: 'Slash menu',
@@ -54,6 +55,16 @@ const en = {
       eyebrow: 'Built to extend',
       title: 'One core, every surface.',
       copy: 'The editor engine is framework-agnostic and fully typed. Reuse the same extension set in a web app today, an H5 page, a WebView or a future native adapter.',
+      faq: [
+        {
+          q: 'What is SevenEditor?',
+          a: 'SevenEditor is an open-source, framework-agnostic Notion-style rich text editor core built on Tiptap. It includes slash commands, floating toolbars, block editing, Markdown, tables, code highlighting, KaTeX math and Mermaid diagrams.',
+        },
+        {
+          q: 'Can I use SevenEditor with React or Vue?',
+          a: 'Yes. The core is framework-agnostic, and the React and Vue adapters use the same typed extension set.',
+        },
+      ],
       button: 'Try the playground',
       blocks: 'Blocks',
       heading: 'Heading',
@@ -299,6 +310,7 @@ const zh: typeof en = {
       playground: '打开 Playground',
       docs: '阅读文档',
       meta: '0.1.0 · npm install seven-editor',
+      by: '作者',
       giant: 'seven',
       menu: {
         kicker: '斜杠菜单',
@@ -324,6 +336,16 @@ const zh: typeof en = {
       eyebrow: '为扩展而生',
       title: '一个内核，适配所有端。',
       copy: '编辑器引擎与框架无关，并且类型完整。今天用于 Web 应用，明天用于 H5 页面、WebView 或未来的原生适配器，都可以复用同一套扩展。',
+      faq: [
+        {
+          q: 'SevenEditor 是什么？',
+          a: 'SevenEditor 是一个开源、框架无关、Notion 风格的富文本编辑器内核，基于 Tiptap。它内置斜杠命令、浮动工具栏、块编辑、Markdown、表格、代码高亮、KaTeX 公式和 Mermaid 图表。',
+        },
+        {
+          q: 'SevenEditor 能用于 React 或 Vue 吗？',
+          a: '可以。编辑器内核与框架无关，React 和 Vue 适配器共用同一套类型化扩展。',
+        },
+      ],
       button: '试试 Playground',
       blocks: '块',
       heading: '标题',

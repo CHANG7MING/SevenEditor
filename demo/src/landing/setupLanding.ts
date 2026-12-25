@@ -44,6 +44,7 @@ export function setupLanding(root: HTMLElement): () => void {
   let failsafeTimer: number | null = null
   let resizeTimer: number | null = null
   let rafId: number | null = null
+  let transitionWatchdog: number | null = null
   let lastWheelTime = 0
   let wheelConsumed = false
   let wheelCooldownUntil = 0
@@ -178,6 +179,10 @@ export function setupLanding(root: HTMLElement): () => void {
       cancelAnimationFrame(rafId)
       rafId = null
     }
+    if (transitionWatchdog !== null) {
+      window.clearTimeout(transitionWatchdog)
+      transitionWatchdog = null
+    }
     animating = false
     pos = idx
 
@@ -255,6 +260,22 @@ export function setupLanding(root: HTMLElement): () => void {
     const start = performance.now()
     const duration = 1000
 
+    const finish = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+      }
+      if (transitionWatchdog !== null) {
+        window.clearTimeout(transitionWatchdog)
+        transitionWatchdog = null
+      }
+      pos = target
+      if (currentWord) settleGiant(currentWord, direction > 0 ? 'up' : 'down')
+      if (targetWord) settleGiant(targetWord, 'in')
+      renderTrack()
+      animating = false
+    }
+
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration)
       pos = fromPos + (target - fromPos) * easeInOutCubic(t)
@@ -263,14 +284,13 @@ export function setupLanding(root: HTMLElement): () => void {
         rafId = requestAnimationFrame(tick)
       } else {
         rafId = null
-        pos = target
-        if (currentWord) settleGiant(currentWord, direction > 0 ? 'up' : 'down')
-        if (targetWord) settleGiant(targetWord, 'in')
-        renderTrack()
-        animating = false
+        finish()
       }
     }
     rafId = requestAnimationFrame(tick)
+    // If an animation frame is interrupted, do not leave input permanently
+    // locked on a half-finished transition.
+    transitionWatchdog = window.setTimeout(finish, duration + 800)
   }
 
   const goTo = (target: number, direction?: 1 | -1) => {
@@ -368,7 +388,7 @@ export function setupLanding(root: HTMLElement): () => void {
     }
     // A long quiet period is required before another wheel gesture can move
     // the page. This swallows trackpad momentum and the tail of a flick.
-    if (gap > 600) wheelConsumed = false
+    if (gap > 350) wheelConsumed = false
     if (wheelConsumed) return
 
     let delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
@@ -380,7 +400,7 @@ export function setupLanding(root: HTMLElement): () => void {
     // the transition belongs to the same gesture and is ignored.
     wheelConsumed = true
     if (!animating) {
-      wheelCooldownUntil = now + 1100
+      wheelCooldownUntil = now + 1000
       requestStep(delta > 0 ? 1 : -1)
     }
   }
@@ -469,6 +489,7 @@ export function setupLanding(root: HTMLElement): () => void {
     if (introTimer !== null) window.clearTimeout(introTimer)
     if (failsafeTimer !== null) window.clearTimeout(failsafeTimer)
     if (resizeTimer !== null) window.clearTimeout(resizeTimer)
+    if (transitionWatchdog !== null) window.clearTimeout(transitionWatchdog)
     if (rafId !== null) cancelAnimationFrame(rafId)
     window.removeEventListener('wheel', handleWheel)
     window.removeEventListener('touchstart', handleTouchStart)

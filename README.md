@@ -40,8 +40,9 @@ the editor runtime.
 - Light and dark themes, driven by `data-theme` / `data-seven-theme` attributes
 - English and Chinese demo routes plus a `locale` option for the built-in editor menus,
   toolbar and dialogs
-- SEO and GEO: prerendered route HTML, canonical + hreflang links, Open Graph, JSON-LD,
-  `sitemap.xml`, `robots.txt` and `llms.txt`
+- SEO and GEO: prerendered route HTML, canonical + hreflang links, Open Graph, JSON-LD
+  (WebSite, Organization, Person, SoftwareApplication, SoftwareSourceCode, WebPage,
+  BreadcrumbList and FAQPage), `sitemap.xml`, `robots.txt` and `llms.txt`
 - Customizable slash menu items, floating toolbar items, block insert/action menus,
   drag behavior, toolbar items and commercial-use font presets
 - Typed ESM + CommonJS output, stylesheet and KaTeX CSS included
@@ -103,7 +104,9 @@ override it.
 
 The demo is a React app. The landing, docs and playground are React routes; navigating between
 them is client-side and does not reload CSS or the page. Every route is also prerendered to
-static HTML at build time for search engines.
+static HTML at build time for search engines. The Vite dev server uses the same route
+renderer and head metadata for known routes, so `npm run dev` also returns server-rendered
+content for local SEO/GEO audits; the preview server serves the prebuilt files.
 
 ```bash
 npm run dev

@@ -551,6 +551,13 @@ html[data-seven-theme="dark"] .landing-page {
   vertical-align: 0.6em;
 }
 
+.hero-meta a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
 /* Features / concept */
 .features-copy {
   position: absolute;
@@ -644,6 +651,30 @@ html[data-seven-theme="dark"] .landing-page {
 
 .specs-copy .actions {
   margin-top: 22px;
+}
+
+.specs-faq {
+  margin-top: 26px;
+  max-width: 400px;
+}
+
+.specs-faq__item + .specs-faq__item {
+  margin-top: 14px;
+}
+
+.specs-faq h3 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.specs-faq p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .specs-list {
@@ -1116,6 +1147,10 @@ html[data-seven-theme="dark"] .landing-page {
     margin-top: 12px;
   }
 
+  .specs-faq {
+    display: none;
+  }
+
   .specs-visual {
     top: 310px;
     right: 16px;
@@ -1236,6 +1271,18 @@ html[data-seven-theme="dark"] .landing-page {
 
   .explode-math .expr {
     font-size: 13px;
+  }
+}
+
+@media (max-height: 840px) and (min-width: 821px) {
+  .specs-faq__item:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 821px) {
+  .specs-faq {
+    display: none;
   }
 }
 

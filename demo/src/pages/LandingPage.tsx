@@ -37,7 +37,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
       <div id="stage">
         <LandingNav lang={lang} />
 
-        <div id="track">
+        <main id="track">
           <section className="section hero" id="s0" aria-label={copy.landing.sectionLabels[0]}>
             <div className="hero-copy intro-fade" style={fade(2200)}>
               <div className="eyebrow">{copy.landing.hero.eyebrow}</div>
@@ -101,6 +101,10 @@ export function LandingPage({ lang }: { lang: Lang }) {
             </div>
             <div className="hero-meta intro-fade" style={fade(2200)}>
               <sup>v</sup>{copy.landing.hero.meta}
+              <span> · {copy.landing.hero.by} </span>
+              <a href="https://github.com/CHANG7MING" target="_blank" rel="author noreferrer">
+                CHANG7MING
+              </a>
             </div>
           </section>
 
@@ -141,6 +145,14 @@ export function LandingPage({ lang }: { lang: Lang }) {
                   {copy.landing.specs.button}
                   <Arrow />
                 </Link>
+              </div>
+              <div className="specs-faq">
+                {copy.landing.specs.faq.map((item) => (
+                  <div className="specs-faq__item" key={item.q}>
+                    <h3>{item.q}</h3>
+                    <p>{item.a}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -237,7 +249,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <span className="giant__ghost">{copy.landing.open.giant}</span>
             </div>
           </section>
-        </div>
+        </main>
 
         <div className="section-dots" role="group" aria-label={copy.landing.dotsAria}>
           {copy.landing.dotsLabels.map((label, index) => (

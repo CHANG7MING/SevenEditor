@@ -14,8 +14,32 @@ const { render } = await import(pathToFileURL(serverEntry).href)
 const template = await readFile(path.join(distDir, 'index.html'), 'utf8')
 const siteUrl = routeData.siteUrl
 const routes = routeData.routes
+const authorUrl = 'https://github.com/CHANG7MING'
+const repositoryUrl = 'https://github.com/CHANG7MING/SevenEditor'
+const npmUrl = 'https://www.npmjs.com/package/seven-editor'
 
 const absoluteUrl = (routePath) => `${siteUrl}${routePath === '/' ? '/' : routePath}`
+
+const softwareDescription = (lang) =>
+  lang === 'zh'
+    ? 'SevenEditor 是一个开源、框架无关、基于 Tiptap 的 Notion 风格富文本编辑器内核，支持斜杠命令、Markdown、代码、公式和 Mermaid 图表。'
+    : 'SevenEditor is an open-source, framework-agnostic Notion-style rich text editor core built on Tiptap, with slash commands, Markdown, code, math and Mermaid diagrams.'
+
+const keywords = (lang) =>
+  lang === 'zh'
+    ? 'SevenEditor, Tiptap, ProseMirror, 富文本编辑器, Notion 风格编辑器, Markdown, Mermaid, KaTeX, React, Vue'
+    : 'SevenEditor, Tiptap, ProseMirror, rich text editor, Notion-style editor, Markdown, Mermaid, KaTeX, React, Vue'
+
+const faqFor = (lang) =>
+  lang === 'zh'
+    ? [
+        { q: 'SevenEditor 是什么？', a: 'SevenEditor 是一个开源、框架无关、Notion 风格的富文本编辑器内核，基于 Tiptap。它内置斜杠命令、浮动工具栏、块编辑、Markdown、表格、代码高亮、KaTeX 公式和 Mermaid 图表。' },
+        { q: 'SevenEditor 能用于 React 或 Vue 吗？', a: '可以。编辑器内核与框架无关，React 和 Vue 适配器共用同一套类型化扩展。' },
+      ]
+    : [
+        { q: 'What is SevenEditor?', a: 'SevenEditor is an open-source, framework-agnostic Notion-style rich text editor core built on Tiptap. It includes slash commands, floating toolbars, block editing, Markdown, tables, code highlighting, KaTeX math and Mermaid diagrams.' },
+        { q: 'Can I use SevenEditor with React or Vue?', a: 'Yes. The core is framework-agnostic, and the React and Vue adapters use the same typed extension set.' },
+      ]
 
 const headFor = (route) => {
   const alternate = routes.find((item) => item.page === route.page && item.lang !== route.lang)
@@ -23,31 +47,123 @@ const headFor = (route) => {
   const chinese = route.lang === 'zh' ? route : alternate
   const canonical = absoluteUrl(route.path)
   const image = `${siteUrl}/og-image.png`
+  const language = route.lang === 'zh' ? 'zh-CN' : 'en'
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
         name: 'SevenEditor',
         url: `${siteUrl}/`,
-        inLanguage: route.lang === 'zh' ? 'zh-CN' : 'en',
+        inLanguage: language,
+        publisher: { '@id': `${siteUrl}/#organization` },
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
+        name: 'SevenEditor',
+        url: `${siteUrl}/`,
+        logo: { '@type': 'ImageObject', url: image },
+        sameAs: [repositoryUrl, npmUrl],
+      },
+      {
+        '@type': 'Person',
+        '@id': `${siteUrl}/#author`,
+        name: 'CHANG7MING',
+        url: authorUrl,
       },
       {
         '@type': 'SoftwareApplication',
+        '@id': `${siteUrl}/#software`,
         name: 'SevenEditor',
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Web',
         url: `${siteUrl}/`,
-        description: route.description,
+        description: softwareDescription(route.lang),
         license: 'https://opensource.org/licenses/MIT',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        inLanguage: route.lang === 'zh' ? 'zh-CN' : 'en',
+        inLanguage: language,
+        softwareVersion: '0.1.0',
+        programmingLanguage: 'TypeScript',
+        codeRepository: repositoryUrl,
+        downloadUrl: npmUrl,
+        author: { '@id': `${siteUrl}/#author` },
+        publisher: { '@id': `${siteUrl}/#organization` },
       },
+      {
+        '@type': 'SoftwareSourceCode',
+        '@id': `${siteUrl}/#source`,
+        name: 'SevenEditor',
+        description: softwareDescription(route.lang),
+        codeRepository: repositoryUrl,
+        programmingLanguage: 'TypeScript',
+        license: 'https://opensource.org/licenses/MIT',
+        author: { '@id': `${siteUrl}/#author` },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${canonical}#webpage`,
+        url: canonical,
+        name: route.title,
+        description: route.description,
+        inLanguage: language,
+        isPartOf: { '@id': `${siteUrl}/#website` },
+        about: { '@id': `${siteUrl}/#software` },
+        breadcrumb: { '@id': `${canonical}#breadcrumb` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: route.lang === 'zh' ? '首页' : 'Home',
+            item: `${siteUrl}/`,
+          },
+          ...(route.path === '/'
+            ? []
+            : [
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name:
+                    route.page === 'docs'
+                      ? route.lang === 'zh'
+                        ? '文档'
+                        : 'Documentation'
+                      : 'Playground',
+                  item: canonical,
+                },
+              ]),
+        ],
+      },
+      ...(route.page === 'landing'
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${siteUrl}/#faq`,
+              mainEntity: faqFor(route.lang).map((item) => ({
+                '@type': 'Question',
+                name: item.q,
+                acceptedAnswer: { '@type': 'Answer', text: item.a },
+              })),
+            },
+          ]
+        : []),
     ],
   }
   return `<title>${escapeHtml(route.title)}</title>
     <meta name="description" content="${escapeHtml(route.description)}" />
     <meta name="robots" content="index,follow" />
+    <meta name="author" content="CHANG7MING" />
+    <meta name="application-name" content="SevenEditor" />
+    <meta name="keywords" content="${keywords(route.lang)}" />
+    <meta name="license" content="MIT" />
+    <link rel="author" href="${authorUrl}" />
+    <link rel="license" href="https://opensource.org/licenses/MIT" />
+    <link rel="sitemap" type="application/xml" href="${siteUrl}/sitemap.xml" />
     <link rel="canonical" href="${canonical}" />
     <link rel="alternate" hreflang="en" href="${absoluteUrl(english.path)}" />
     <link rel="alternate" hreflang="zh-CN" href="${absoluteUrl(chinese.path)}" />
@@ -58,11 +174,13 @@ const headFor = (route) => {
     <meta property="og:description" content="${escapeHtml(route.description)}" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:image" content="${image}" />
+    <meta property="og:image:alt" content="SevenEditor editor playground" />
     <meta property="og:locale" content="${route.lang === 'zh' ? 'zh_CN' : 'en_US'}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(route.title)}" />
     <meta name="twitter:description" content="${escapeHtml(route.description)}" />
     <meta name="twitter:image" content="${image}" />
+    <meta name="twitter:image:alt" content="SevenEditor editor playground" />
     <script id="site-jsonld" type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
 }
 
@@ -118,6 +236,11 @@ await writeFile(
 
 > SevenEditor is an open-source, framework-agnostic, Notion-style rich text editor core built on Tiptap. It ships with slash commands, floating toolbars, drag-and-drop blocks, Markdown, tables, code highlighting, KaTeX math and Mermaid diagrams.
 
+## FAQ
+
+- **What is SevenEditor?** SevenEditor is an open-source, framework-agnostic Notion-style rich text editor core built on Tiptap.
+- **Can I use SevenEditor with React or Vue?** Yes. The core is framework-agnostic, and the React and Vue adapters use the same typed extension set.
+
 ## Documentation
 
 - [English documentation](${siteUrl}/docs/)
@@ -135,9 +258,11 @@ SevenEditor 是一个开源、框架无关、Notion 风格的富文本编辑器�
 ## Source
 
 - [GitHub repository](https://github.com/CHANG7MING/SevenEditor)
+- [npm package](https://www.npmjs.com/package/seven-editor)
 
 ## Notes
 
+- Author: CHANG7MING
 - Language: English and Simplified Chinese.
 - License: MIT.
 - The editor is a DOM-based web core; H5 is supported, and iOS / Android / React Native can host it in a WebView.
