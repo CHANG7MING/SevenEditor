@@ -137,7 +137,7 @@ const en = {
       cards: [
         { icon: 'menu', title: 'Slash commands', description: 'Type `/` to insert headings, lists, tables, code, math, Mermaid and more.' },
         { icon: 'block', title: 'Block editing', description: 'Hover controls add blocks, drag to reorder with a drop indicator and open a block action menu.' },
-        { icon: 'bold', title: 'Floating toolbar', description: 'Select text for quick formatting, highlighting, links and clearing marks.' },
+        { icon: 'bold', title: 'Floating toolbar', description: 'Select text for quick formatting, text and highlight colors, links and clearing marks.' },
         { icon: 'file', title: 'Markdown', description: 'Parse and serialize Markdown with `tiptap-markdown`, including tables and task lists.' },
         { icon: 'code', title: 'Code & Mermaid', description: 'Syntax-highlighted code blocks with a language picker, copy feedback and live Mermaid previews.' },
         { icon: 'type', title: 'Math', description: 'Inline and block KaTeX formulas, editable from a clean in-page dialog.' },
@@ -418,7 +418,7 @@ const zh: typeof en = {
       cards: [
         { icon: 'menu', title: '斜杠命令', description: '输入 `/` 插入标题、列表、表格、代码、公式、Mermaid 等。' },
         { icon: 'block', title: '块编辑', description: '悬停控件可添加块，拖拽排序并显示落点，打开块操作菜单。' },
-        { icon: 'bold', title: '浮动工具栏', description: '选中文字即可快速设置格式、高亮、链接和清除格式。' },
+        { icon: 'bold', title: '浮动工具栏', description: '选中文字即可快速设置格式、文字颜色、高亮颜色、链接和清除格式。' },
         { icon: 'file', title: 'Markdown', description: '通过 `tiptap-markdown` 解析与序列化 Markdown，支持表格和待办列表。' },
         { icon: 'code', title: '代码与 Mermaid', description: '代码块支持语法高亮、语言选择、复制反馈和 Mermaid 实时预览。' },
         { icon: 'type', title: '公式', description: '行内与块级 KaTeX 公式，可在页面内对话框中编辑。' },

@@ -13,23 +13,71 @@ import {
   type IconNode,
 } from 'lucide'
 import { editSelectedLink } from '../utils/editorActions'
+import { SEVEN_EDITOR_HIGHLIGHT_COLORS, SEVEN_EDITOR_TEXT_COLORS } from '../fonts'
+import { MenuPopup } from '../menu/MenuPopup'
+import type { SlashMenuItem } from '../slash-menu/types'
 import { getSevenEditorLocale } from '../extensions/SevenLocale'
 import { t, type SevenEditorLocale } from '../i18n'
+
+export interface FloatingToolbarMenuOption {
+  id?: string
+  title: string
+  description?: string
+  icon?: string
+  command: (editor: Editor) => void
+}
 
 export interface FloatingToolbarItem {
   id?: string
   title: string
   icon: string
   isActive?: (editor: Editor) => boolean
-  command: (editor: Editor) => void
+  /** Runs the item. Omit when `menuItems` is provided. */
+  command?: (editor: Editor) => void
+  /** Opens a second-level menu instead of running a command. */
+  menuItems?: FloatingToolbarMenuOption[]
+  /** Keep a divider before this item when using explicit separators. */
+  separatorBefore?: boolean
 }
 
 const icon = (node: IconNode) =>
   createElement(node, { width: 16, height: 16 }).outerHTML
 
+const safeColor = (value: string | undefined) =>
+  value && /^#[0-9a-f]{3,8}$/i.test(value) ? value : ''
+
+const swatchIcon = (value: string) =>
+  safeColor(value)
+    ? `<span class="seven-toolbar__swatch" style="background-color:${value}"></span>`
+    : '<span class="seven-toolbar__swatch seven-toolbar__swatch--none"></span>'
+
 export function createDefaultFloatingToolbarItems(
   locale?: SevenEditorLocale,
 ): FloatingToolbarItem[] {
+  const textColorItems: FloatingToolbarMenuOption[] = SEVEN_EDITOR_TEXT_COLORS.map((color) => ({
+    id: `text-color-${color.value || 'default'}`,
+    title: t(locale, color.name),
+    description: color.value || t(locale, 'Remove text color'),
+    icon: swatchIcon(color.value),
+    command: (editor) =>
+      color.value
+        ? editor.chain().focus().setColor(color.value).run()
+        : editor.chain().focus().unsetColor().run(),
+  }))
+
+  const highlightColorItems: FloatingToolbarMenuOption[] = SEVEN_EDITOR_HIGHLIGHT_COLORS.map(
+    (color) => ({
+      id: `highlight-color-${color.value || 'none'}`,
+      title: t(locale, color.name),
+      description: color.value || t(locale, 'Remove highlight'),
+      icon: swatchIcon(color.value),
+      command: (editor) =>
+        color.value
+          ? editor.chain().focus().setHighlight({ color: color.value }).run()
+          : editor.chain().focus().unsetHighlight().run(),
+    }),
+  )
+
   const items: FloatingToolbarItem[] = [
   {
     id: 'bold',
@@ -67,11 +115,19 @@ export function createDefaultFloatingToolbarItems(
     command: (editor) => editor.chain().focus().toggleCode().run(),
   },
   {
+    id: 'textColor',
+    title: 'Text color',
+    icon: '<span class="seven-toolbar__color-letter">A</span>',
+    isActive: (editor) => Boolean(editor.getAttributes('textStyle').color),
+    menuItems: textColorItems,
+    separatorBefore: true,
+  },
+  {
     id: 'highlight',
-    title: 'Highlight',
+    title: 'Highlight color',
     icon: icon(Highlighter),
     isActive: (editor) => editor.isActive('highlight'),
-    command: (editor) => editor.chain().focus().toggleHighlight().run(),
+    menuItems: highlightColorItems,
   },
   {
     id: 'link',
@@ -81,6 +137,7 @@ export function createDefaultFloatingToolbarItems(
     command: (editor) => {
       void editSelectedLink(editor)
     },
+    separatorBefore: true,
   },
   {
     id: 'clear',
@@ -100,6 +157,8 @@ export class FloatingToolbarView {
   private readonly view: EditorView
   private readonly element: HTMLDivElement
   private readonly items: FloatingToolbarItem[]
+  private readonly locale: SevenEditorLocale
+  private readonly menu: MenuPopup
   private readonly buttons = new Map<FloatingToolbarItem, HTMLButtonElement>()
 
   private readonly handleBlur = () => {
@@ -114,7 +173,9 @@ export class FloatingToolbarView {
     this.view = view
     this.editor = editor
     const locale = getSevenEditorLocale(editor)
+    this.locale = locale
     this.items = items ?? createDefaultFloatingToolbarItems(locale)
+    this.menu = new MenuPopup(editor, { ariaLabel: t(locale, 'Toolbar options') })
 
     const element = document.createElement('div')
     element.className = 'seven-floating-toolbar'
@@ -122,9 +183,15 @@ export class FloatingToolbarView {
     element.setAttribute('role', 'toolbar')
     element.setAttribute('aria-label', t(locale, 'Text formatting'))
     this.element = element
+    const usesExplicitSeparators = this.items.some(
+      (item) => item.separatorBefore !== undefined,
+    )
 
     this.items.forEach((definition, index) => {
-      if (index === 5 || index === 6) {
+      const showSeparator = usesExplicitSeparators
+        ? Boolean(definition.separatorBefore)
+        : index === 5 || index === 6
+      if (showSeparator) {
         const separator = document.createElement('span')
         separator.className = 'seven-floating-toolbar__separator'
         separator.setAttribute('aria-hidden', 'true')
@@ -137,13 +204,20 @@ export class FloatingToolbarView {
       button.title = t(locale, definition.title)
       button.setAttribute('aria-label', button.title)
       button.innerHTML = definition.icon
+      if (definition.menuItems?.length) {
+        button.setAttribute('aria-haspopup', 'listbox')
+      }
       button.addEventListener('mousedown', (event) => {
         event.preventDefault()
         event.stopPropagation()
       })
       button.addEventListener('click', (event) => {
         event.preventDefault()
-        definition.command(this.editor)
+        if (definition.menuItems?.length) {
+          this.openMenu(definition, button)
+          return
+        }
+        definition.command?.(this.editor)
         this.sync()
       })
       this.buttons.set(definition, button)
@@ -176,6 +250,7 @@ export class FloatingToolbarView {
 
   destroy() {
     this.hide()
+    this.menu.destroy()
     this.editor.off('blur', this.handleBlur)
     window.removeEventListener('scroll', this.handleWindowChange, true)
     window.removeEventListener('resize', this.handleWindowChange)
@@ -184,6 +259,24 @@ export class FloatingToolbarView {
 
   private hide() {
     this.element.hidden = true
+    this.menu.close()
+  }
+
+  private openMenu(definition: FloatingToolbarItem, button: HTMLButtonElement) {
+    const popupItems: SlashMenuItem[] = (definition.menuItems ?? []).map(
+      (option, index) => ({
+        id: option.id ?? `floating-${definition.id ?? definition.title}-${index}`,
+        title: t(this.locale, option.title),
+        description: option.description ? t(this.locale, option.description) : '',
+        icon: option.icon ?? '',
+        command: () => option.command(this.editor),
+      }),
+    )
+    this.menu.open({
+      items: popupItems,
+      range: { from: 0, to: 0 },
+      anchor: () => button.getBoundingClientRect(),
+    })
   }
 
   private updateActiveStates() {

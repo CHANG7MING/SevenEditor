@@ -4,6 +4,7 @@ import {
   FloatingToolbarView,
   createDefaultFloatingToolbarItems,
   type FloatingToolbarItem,
+  type FloatingToolbarMenuOption,
 } from './FloatingToolbarView'
 
 export interface FloatingToolbarOptions {
@@ -46,4 +47,4 @@ export const FloatingToolbar = Extension.create<FloatingToolbarOptions>({
 })
 
 export { createDefaultFloatingToolbarItems }
-export type { FloatingToolbarItem }
+export type { FloatingToolbarItem, FloatingToolbarMenuOption }

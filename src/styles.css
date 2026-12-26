@@ -8,7 +8,7 @@
   --seven-code-bg: #f6f8fa;
   --seven-highlight: #fef08a;
   --seven-highlight-text: #1f2328;
-  --seven-selection: #dbeafe;
+  --seven-selection: rgba(15, 23, 42, 0.14);
   --seven-surface: #ffffff;
   --seven-table-head: #f9fafb;
   --seven-placeholder: #adb5bd;
@@ -35,7 +35,7 @@
   --seven-code-bg: #1e293b;
   --seven-highlight: #fde68a;
   --seven-highlight-text: #1f2328;
-  --seven-selection: #1e3a8a;
+  --seven-selection: rgba(255, 255, 255, 0.26);
   --seven-surface: #151311;
   --seven-table-head: #1e293b;
   --seven-placeholder: #64748b;
@@ -70,6 +70,7 @@
 
 .seven-editor .ProseMirror ::selection {
   background: var(--seven-selection);
+  color: inherit;
 }
 
 .seven-editor .ProseMirror > *:first-child {
@@ -492,6 +493,7 @@
 }
 
 .seven-floating-toolbar__button {
+  position: relative;
   display: inline-flex;
   width: 28px;
   height: 28px;
@@ -514,6 +516,19 @@
 .seven-floating-toolbar__button.is-active {
   background: #dbeafe;
   color: #1d4ed8;
+}
+
+.seven-floating-toolbar__button[aria-haspopup='listbox']::after {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 0;
+  height: 0;
+  border-top: 4px solid currentColor;
+  border-right: 3px solid transparent;
+  border-left: 3px solid transparent;
+  content: '';
+  opacity: 0.55;
 }
 
 .seven-floating-toolbar__separator {

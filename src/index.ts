@@ -53,7 +53,11 @@ export type { CreateSevenEditorOptions, SevenEditorExtensionOptions } from './ty
 export type { InputDialogOptions } from './menu/InputDialog'
 export type { MenuPopupOpenOptions, MenuPopupOptions } from './menu/MenuPopup'
 export type { SevenColorOption, SevenFontOption } from './fonts'
-export type { FloatingToolbarItem, FloatingToolbarOptions } from './floating-toolbar'
+export type {
+  FloatingToolbarItem,
+  FloatingToolbarMenuOption,
+  FloatingToolbarOptions,
+} from './floating-toolbar'
 export type { BlockActionContext, BlockControlsOptions } from './block-controls'
 export type {
   SevenToolbarButtonItem,

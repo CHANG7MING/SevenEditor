@@ -20,7 +20,8 @@ the editor runtime.
 
 ## Features
 
-- Slash command menu (`/`), floating selection toolbar and hover block controls
+- Slash command menu (`/`), floating selection toolbar with text/highlight color
+  palettes, and hover block controls
 - Drag-and-drop blocks with a drop indicator, duplicate / move / delete block actions
 - Block `+` menu, collapsible headings, tables, task lists, images and text alignment
 - Image upload via file picker, paste and drop, plus resize handles (data URL by default, custom uploader supported)
@@ -233,8 +234,10 @@ const editor = createSevenEditor({
 
 - `slashMenu.items` and `blockControls.insertItems` use `SlashMenuItem`
   (`id`, `title`, `description`, `keywords`, `icon` HTML and `command({ editor, range })`).
-- `floatingToolbar.items` use `FloatingToolbarItem` (`title`, `icon` HTML, `command`,
-  optional `isActive`).
+- `floatingToolbar.items` use `FloatingToolbarItem` (`title`, `icon` HTML, `command`
+  or `menuItems`, optional `isActive`, and `separatorBefore`).
+  Each menu option is `{ id?, title, description?, icon?, command }`; the default color
+  palettes use the same options as the main toolbar.
 - `blockControls.actions` receives `{ editor, pos, node, defaultItems }`.
 - `blockControls.drag: false` keeps the action menu but turns off dragging.
 - `MenuPopup` and `openInputDialog` are exported for building additional custom menus.
