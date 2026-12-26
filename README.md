@@ -2,6 +2,8 @@
 
 A framework-agnostic, Notion-style rich text editor core built on [Tiptap](https://tiptap.dev).
 
+**Links:** [GitHub repository](https://github.com/CHANG7MING/SevenEditor) · [npm package (v0.1.0)](https://www.npmjs.com/package/seven-editor/v/0.1.0) · [Documentation](https://chang7ming.github.io/SevenEditor/docs/) · [Playground](https://chang7ming.github.io/SevenEditor/playground/)
+
 SevenEditor ships the editor engine without a framework wrapper, so the same core can power
 React and Vue 2 / Vue 3 adapters in the future. It includes a vanilla API, a documentation
 site, a full-height playground and a publishable npm package. The demo site is a React 18 SPA
