@@ -92,7 +92,7 @@ export function DocsPage({ lang }: { lang: Lang }) {
   useSeo('docs', lang)
 
   useEffect(() => {
-    const ids = docs.sidebar.flatMap((group) => group.links.map((link) => link.id))
+    const ids = [...docs.sidebar.flatMap((group) => group.links.map((link) => link.id)), 'integration-guide', 'upload-guide']
     const headings = ids
       .map((id) => document.getElementById(id))
       .filter((heading): heading is HTMLElement => Boolean(heading))
@@ -133,6 +133,11 @@ export function DocsPage({ lang }: { lang: Lang }) {
                 ))}
               </div>
             ))}
+            <div className="docs-nav__group">
+              <div className="docs-nav__title">{lang === 'zh' ? '实践指南' : 'Guides'}</div>
+              <a className={`docs-nav__link${activeId === 'integration-guide' ? ' is-active' : ''}`} href="#integration-guide">{lang === 'zh' ? '内容与生命周期' : 'Content and lifecycle'}</a>
+              <a className={`docs-nav__link${activeId === 'upload-guide' ? ' is-active' : ''}`} href="#upload-guide">{lang === 'zh' ? '图片上传与排查' : 'Uploads and troubleshooting'}</a>
+            </div>
             <div className="docs-nav__group">
               <div className="docs-nav__title">{docs.community}</div>
               <a className="docs-nav__link" href="https://github.com/CHANG7MING/SevenEditor" target="_blank" rel="noreferrer">
@@ -305,6 +310,44 @@ export function DocsPage({ lang }: { lang: Lang }) {
             </ul>
             <p>{docs.platforms.limits}</p>
             <p><RichText text={docs.platforms.bridge} /></p>
+          </section>
+
+          <section id="integration-guide">
+            <h2>{lang === 'zh' ? '内容与生命周期' : 'Content and lifecycle'}</h2>
+            <p>{lang === 'zh' ? '初始化后可以读取 HTML、JSON 或 Markdown；需要恢复编辑时，使用对应格式写回。组件卸载时销毁编辑器，释放事件和视图资源。' : 'Read HTML, JSON or Markdown after initialization, and restore content in the corresponding format. Destroy the editor when its host unmounts to release its view and listeners.'}</p>
+            <CodeBlock code={`import { createSevenEditor, getMarkdown, setMarkdown } from 'seven-editor'
+
+const editor = createSevenEditor({ element, content: '<p>Hello</p>' })
+const html = editor.getHTML()
+const json = editor.getJSON()
+const markdown = getMarkdown(editor)
+
+editor.commands.setContent(json) // or HTML
+setMarkdown(editor, markdown)     // requires markdown: true (default)
+editor.setEditable(false)         // read-only; use true to resume
+editor.destroy()                  // when the host is removed`} language="typescript" copyLabel={labels.copy} copiedLabel={labels.copied} fallbackLabel={labels.copyFallback} />
+            <p>{lang === 'zh' ? '持久化时请保留格式信息。Markdown 不一定能无损表达所有富文本属性；如果需要保留完整编辑器结构，优先保存 JSON，并在更新扩展时验证旧数据兼容性。' : 'Store the format alongside your content. Markdown may not preserve every rich-text attribute; prefer JSON when you need the full editor structure, and check older documents when changing extensions.'}</p>
+          </section>
+
+          <section id="upload-guide">
+            <h2>{lang === 'zh' ? '图片上传与常见问题' : 'Image uploads and troubleshooting'}</h2>
+            <p>{lang === 'zh' ? '默认图片会转为 data URL 并保存在内容中。生产环境可以传入上传函数，返回可访问的图片 URL；粘贴、拖放和文件选择共用这个配置。' : 'By default images are stored in the document as data URLs. For production, provide an upload function that returns an accessible image URL; paste, drop and the file picker share this option.'}</p>
+            <CodeBlock code={`const editor = createSevenEditor({
+  element,
+  imageUpload: async (file) => {
+    const form = new FormData()
+    form.append('file', file)
+    const response = await fetch('/api/upload', { method: 'POST', body: form })
+    if (!response.ok) throw new Error('Image upload failed')
+    const result: { url: string } = await response.json()
+    return result.url
+  },
+})`} language="typescript" copyLabel={labels.copy} copiedLabel={labels.copied} fallbackLabel={labels.copyFallback} />
+            <ul>
+              <li>{lang === 'zh' ? '公式样式异常：确认已引入 seven-editor/katex.css；禁用 math 时不需要。' : 'Math looks unstyled: import seven-editor/katex.css when math is enabled.'}</li>
+              <li>{lang === 'zh' ? '块操作按钮被裁切：为编辑器左侧预留空间，并检查父容器的 overflow。' : 'Block controls are clipped: leave space to the left of the editor and check the parent overflow.'}</li>
+              <li>{lang === 'zh' ? '图片无法显示：检查上传响应、图片 URL 的访问权限及站点的内容安全策略。' : 'Images do not appear: check the upload response, URL access and your site’s content security policy.'}</li>
+            </ul>
           </section>
 
           <section id="publishing">

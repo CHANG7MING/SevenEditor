@@ -249,6 +249,28 @@ export function LandingPage({ lang }: { lang: Lang }) {
               <span className="giant__ghost">{copy.landing.open.giant}</span>
             </div>
           </section>
+          <section className="landing-more" aria-labelledby="more-title">
+            <div className="landing-more__heading">
+              <div className="eyebrow">{lang === 'zh' ? '为真实写作而设计' : 'Made for real writing'}</div>
+              <h2 id="more-title">{lang === 'zh' ? '从想法到完整内容' : 'From an idea to a complete document'}</h2>
+              <p>{lang === 'zh' ? '用熟悉的操作组织内容，再通过可扩展的编辑器核心接入你的产品。' : 'Organize content with familiar interactions, then bring the extensible editor core into your product.'}</p>
+            </div>
+            <div className="landing-more__grid">
+              {(lang === 'zh' ? [
+                ['01 / 写作', '让内容保持流动', '使用斜杠命令、块拖拽、任务列表和表格，快速整理思路。'],
+                ['02 / 表达', '让复杂内容更清晰', '代码高亮、Mermaid 图表和数学公式，让技术内容也能自然呈现。'],
+                ['03 / 集成', '适配你的工作流', '读取 HTML、JSON 或 Markdown，自定义工具栏和菜单，并通过 WebView 接入移动应用。'],
+              ] : [
+                ['01 / WRITE', 'Keep ideas moving', 'Organize thoughts with slash commands, draggable blocks, task lists and tables.'],
+                ['02 / EXPRESS', 'Make complex ideas clear', 'Bring technical content to life with highlighted code, Mermaid diagrams and math.'],
+                ['03 / BUILD', 'Fit your workflow', 'Work with HTML, JSON or Markdown, customize menus and toolbars, and integrate mobile apps through a WebView.'],
+              ]).map(([label, title, description]) => <article key={label}><span>{label}</span><h3>{title}</h3><p>{description}</p></article>)}
+            </div>
+            <div className="landing-more__footer">
+              <p>{lang === 'zh' ? '准备好开始了吗？' : 'Ready to get started?'}</p>
+              <Link className="outline-button" to={pagePath(lang, 'docs')}>{lang === 'zh' ? '查看接入文档' : 'Explore the docs'} <Arrow /></Link>
+            </div>
+          </section>
         </main>
 
         <div className="section-dots" role="group" aria-label={copy.landing.dotsAria}>
