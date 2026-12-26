@@ -39,7 +39,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
 
         <main id="track">
           <section className="section hero" id="s0" aria-label={copy.landing.sectionLabels[0]}>
-            <div className="hero-copy intro-fade" style={fade(2200)}>
+            <div className="hero-copy intro-fade" style={fade(250)}>
               <div className="eyebrow">{copy.landing.hero.eyebrow}</div>
               <h1>{copy.landing.hero.title}</h1>
               <p>{copy.landing.hero.copy}</p>
@@ -99,7 +99,7 @@ export function LandingPage({ lang }: { lang: Lang }) {
             <div className="giant giant--hero" data-giant="seven">
               <span className="giant__ghost">{copy.landing.hero.giant}</span>
             </div>
-            <div className="hero-meta intro-fade" style={fade(2200)}>
+            <div className="hero-meta intro-fade" style={fade(400)}>
               <sup>v</sup>{copy.landing.hero.meta}
               <span> · {copy.landing.hero.by} </span>
               <a href="https://github.com/CHANG7MING" target="_blank" rel="author noreferrer">

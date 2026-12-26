@@ -1274,6 +1274,14 @@ html[data-seven-theme="dark"] .landing-page {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .intro-fade,
+  .landing-page.landing-ready .intro-fade { opacity: 1; animation: none; }
+  .landing-page .giant--hero,
+  .landing-page.landing-ready .giant--hero,
+  .landing-page.landing-ready .hero-cards { opacity: 1; }
+}
+
 @media (max-height: 840px) and (min-width: 821px) {
   .specs-faq__item:nth-child(2) {
     display: none;
@@ -1393,10 +1401,8 @@ html[data-seven-theme="dark"] .landing-lang:hover {
 #stage { position: relative; inset: auto; overflow: visible; opacity: 1; }
 #track { position: relative; inset: auto; will-change: auto; }
 .section { min-height: 740px; }
-.intro-fade, .landing-page.landing-ready .intro-fade { opacity: 1; animation: none; }
-.giant__ghost { visibility: visible; }
-.giant { font-size: clamp(80px, 16vw, 250px); line-height: 1; will-change: auto; }
-.giant--hero, .landing-page.landing-ready .giant--hero, .landing-page.landing-ready .hero-cards { opacity: 1; }
+.landing-animate .section:not(.is-revealed) [data-enter],
+.landing-animate .section:not(.is-revealed) .spec { opacity: 0; }
 .landing-more { padding: 110px 5vw 80px; border-top: 1px solid var(--line); }
 .landing-more__heading { max-width: 680px; }
 .landing-more h2 { margin: 0 0 20px; font-family: var(--font-display); font-size: clamp(36px, 5vw, 72px); line-height: 1.05; letter-spacing: -.045em; }

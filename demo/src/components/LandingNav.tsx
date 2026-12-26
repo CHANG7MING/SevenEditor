@@ -10,7 +10,7 @@ export function LandingNav({ lang }: { lang: Lang }) {
   return (
     <header
       className="landing-nav intro-fade"
-      style={{ '--fade-delay': '1600ms' } as CSSProperties}
+      style={{ '--fade-delay': '120ms' } as CSSProperties}
     >
       <Link className="landing-brand" to={pagePath(lang, 'landing')}>
         <span className="landing-brand__mark" aria-hidden="true">
